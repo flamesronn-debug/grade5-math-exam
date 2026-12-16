@@ -74,7 +74,7 @@
     <input type="text" id="student-name" placeholder="Enter your full name" required>
     <label>Admission / Assessment Number:</label>
     <input type="text" id="student-id" placeholder="Enter your student ID" required>
-    <button type="button" class="btn" id="start-btn" onclick="startExamFlow()">Enable Camera &amp; Start Exam</button>
+    <button type="button" class="btn" id="start-btn">Enable Camera &amp; Start Exam</button>
     <p id="load-status" style="color:#d9534f; font-weight:bold;"></p>
   </div>
 
@@ -105,15 +105,15 @@
     <div id="questions-container"></div>
 
     <div class="nav-bar">
-      <button type="button" class="btn btn-secondary" id="prev-btn" onclick="changeSection(-1)">&larr; Previous Section</button>
-      <button type="button" class="btn" id="next-btn" onclick="changeSection(1)">Next Section &rarr;</button>
-      <button type="button" class="btn btn-success hidden" id="submit-btn" onclick="confirmSubmit()">Submit Exam</button>
+      <button type="button" class="btn btn-secondary" id="prev-btn">&larr; Previous Section</button>
+      <button type="button" class="btn" id="next-btn">Next Section &rarr;</button>
+      <button type="button" class="btn btn-success hidden" id="submit-btn">Submit Exam</button>
     </div>
   </div>
 
   <div id="result-screen" class="hidden">
     <div id="result-box" class="status-msg"></div>
-    <button type="button" class="btn hidden" id="retry-btn" style="margin-top:15px;" onclick="submitExam()">Retry Submission</button>
+    <button type="button" class="btn hidden" id="retry-btn" style="margin-top:15px;">Retry Submission</button>
   </div>
 </div>
 
@@ -125,17 +125,24 @@
 </div>
 
 <script>
+(function() {
   var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzgrJ3x2pfUZ-OQy9yKj7L1vz4l96k1U2lrhj6aFt6al2HTHuSWDul-hITetyqb3YEq/exec";
   var EXAM_MINUTES = 60;
   var QUESTIONS_PER_PAGE = 10;
 
   var questions = [];
   var currentSection = 0;
-  var timerInterval;
+  var timerInterval = null;
   var secondsRemaining = EXAM_MINUTES * 60;
   var isSubmitting = false;
   var noiseWarnings = 0;
   var lastNoiseTime = 0;
+
+  document.getElementById("start-btn").addEventListener("click", startExamFlow);
+  document.getElementById("prev-btn").addEventListener("click", function() { changeSection(-1); });
+  document.getElementById("next-btn").addEventListener("click", function() { changeSection(1); });
+  document.getElementById("submit-btn").addEventListener("click", confirmSubmit);
+  document.getElementById("retry-btn").addEventListener("click", submitExam);
 
   function startExamFlow() {
     var name = document.getElementById("student-name").value.trim();
@@ -182,7 +189,9 @@
       setInterval(function() {
         analyser.getByteFrequencyData(dataArray);
         var sum = 0;
-        for (var i = 0; i < dataArray.length; i++) sum += dataArray[i];
+        for (var i = 0; i < dataArray.length; i++) {
+          sum += dataArray[i];
+        }
         var avg = sum / dataArray.length;
         var pct = Math.min(100, Math.round(avg * 2));
         var bar = document.getElementById("mic-bar");
@@ -236,28 +245,32 @@
     var saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
     var flags = JSON.parse(localStorage.getItem("exam_flags") || "{}");
     var nav = document.getElementById("question-navigator");
+    nav.innerHTML = "";
 
     var doneCount = 0;
     var flagCount = 0;
-    var html = "";
 
-    for (var idx = 0; idx < questions.length; idx++) {
-      var q = questions[idx];
-      var isDone = saved[q.id] !== undefined;
-      var isFlagged = !!flags[q.id];
-      if (isDone) doneCount++;
-      if (isFlagged) flagCount++;
+    for (var i = 0; i < questions.length; i++) {
+      (function(idx) {
+        var q = questions[idx];
+        var isDone = saved[q.id] !== undefined;
+        var isFlagged = !!flags[q.id];
+        if (isDone) doneCount++;
+        if (isFlagged) flagCount++;
 
-      var pageOfQ = Math.floor(idx / QUESTIONS_PER_PAGE);
-      var cls = "q-num-btn";
-      if (isFlagged) cls += " flagged";
-      else if (isDone) cls += " done";
-      if (pageOfQ === currentSection) cls += " current-page";
-
-      html += "<button type='button' class='" + cls + "' onclick='jumpToQuestion(" + idx + ")'>" + (idx + 1) + "</button>";
+        var pageOfQ = Math.floor(idx / QUESTIONS_PER_PAGE);
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "q-num-btn";
+        if (isFlagged) btn.className += " flagged";
+        else if (isDone) btn.className += " done";
+        if (pageOfQ === currentSection) btn.className += " current-page";
+        btn.textContent = String(idx + 1);
+        btn.addEventListener("click", function() { jumpToQuestion(idx); });
+        nav.appendChild(btn);
+      })(i);
     }
 
-    nav.innerHTML = html;
     var notDoneCount = questions.length - doneCount;
     document.getElementById("summary-counts").innerText = "Done: " + doneCount + " | Not Done: " + notDoneCount + " | Flagged: " + flagCount;
   }
@@ -292,34 +305,66 @@
     document.getElementById("section-title").innerText = "Section " + (currentSection + 1) + " of " + totalSections;
     document.getElementById("section-progress").innerText = "Questions " + (start + 1) + "-" + end + " of " + questions.length;
 
-    var cardsHtml = "";
-    for (var idx = start; idx < end; idx++) {
-      var q = questions[idx];
-      var isFlagged = !!flags[q.id];
-      var markLabel = q.marks === 1 ? "Mark" : "Marks";
-      var flagLabel = isFlagged ? "&#9873; Flagged" : "&#9872; Flag";
+    var container = document.getElementById("questions-container");
+    container.innerHTML = "";
 
-      var optionsHtml = "";
-      for (var j = 0; j < q.options.length; j++) {
-        var opt = q.options[j];
-        var safeOpt = String(opt).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-        var checked = saved[q.id] === String(opt) ? "checked" : "";
-        optionsHtml += "<label class='option-label'><input type='radio' name='q_" + q.id + "' value='" + safeOpt + "' " + checked + " onchange='handleOptionChange(this)'> " + opt + "</label>";
-      }
+    for (var i = start; i < end; i++) {
+      (function(idx) {
+        var q = questions[idx];
+        var isFlagged = !!flags[q.id];
 
-      cardsHtml += "<div id='card_" + idx + "' class='question-card " + (isFlagged ? "card-flagged" : "") + "'>" +
-        "<div class='q-header'>" +
-          "<span>" + (idx + 1) + ". " + q.question + "</span>" +
-          "<div class='q-actions'>" +
-            "<button type='button' class='flag-btn " + (isFlagged ? "active" : "") + "' onclick='toggleFlag("" + q.id + "")'>" + flagLabel + "</button>" +
-            "<span class='marks-badge'>" + q.marks + " " + markLabel + "</span>" +
-          "</div>" +
-        "</div>" +
-        optionsHtml +
-      "</div>";
+        var card = document.createElement("div");
+        card.id = "card_" + idx;
+        card.className = "question-card" + (isFlagged ? " card-flagged" : "");
+
+        var header = document.createElement("div");
+        header.className = "q-header";
+
+        var titleSpan = document.createElement("span");
+        titleSpan.textContent = (idx + 1) + ". " + q.question;
+        header.appendChild(titleSpan);
+
+        var actions = document.createElement("div");
+        actions.className = "q-actions";
+
+        var flagBtn = document.createElement("button");
+        flagBtn.type = "button";
+        flagBtn.className = "flag-btn" + (isFlagged ? " active" : "");
+        flagBtn.textContent = isFlagged ? "Flagged" : "Flag";
+        flagBtn.addEventListener("click", function() { toggleFlag(q.id); });
+        actions.appendChild(flagBtn);
+
+        var marksSpan = document.createElement("span");
+        marksSpan.className = "marks-badge";
+        marksSpan.textContent = q.marks + (q.marks === 1 ? " Mark" : " Marks");
+        actions.appendChild(marksSpan);
+
+        header.appendChild(actions);
+        card.appendChild(header);
+
+        for (var j = 0; j < q.options.length; j++) {
+          (function(opt) {
+            var label = document.createElement("label");
+            label.className = "option-label";
+
+            var radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "q_" + q.id;
+            radio.value = String(opt);
+            if (saved[q.id] === String(opt)) radio.checked = true;
+            radio.addEventListener("change", function() {
+              saveProgress(q.id, String(opt));
+            });
+
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(" " + opt));
+            card.appendChild(label);
+          })(q.options[j]);
+        }
+
+        container.appendChild(card);
+      })(i);
     }
-
-    document.getElementById("questions-container").innerHTML = cardsHtml;
 
     document.getElementById("prev-btn").style.visibility = currentSection === 0 ? "hidden" : "visible";
     if (currentSection === totalSections - 1) {
@@ -332,11 +377,6 @@
 
     renderNavigator();
     if (scrollTop) window.scrollTo(0, 0);
-  }
-
-  function handleOptionChange(radioEl) {
-    var qId = radioEl.name.replace("q_", "");
-    saveProgress(qId, radioEl.value);
   }
 
   function changeSection(step) {
@@ -421,6 +461,7 @@
       document.getElementById("retry-btn").classList.remove("hidden");
     });
   }
+})();
 </script>
 </body>
 </html>
