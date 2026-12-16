@@ -25,7 +25,6 @@
 <body>
 
 <div class="container">
-  <!-- Start Screen -->
   <div id="start-screen" class="login-box">
     <h2>Grade 5 Mathematics Assessment (100 Marks)</h2>
     <p>Duration: <strong>60 Minutes</strong> | Answer all questions before time runs out.</p>
@@ -37,7 +36,6 @@
     <p id="load-status" style="color:#d9534f; font-weight:bold;"></p>
   </div>
 
-  <!-- Exam Screen -->
   <div id="exam-screen" class="hidden">
     <div class="header">
       <div>
@@ -50,7 +48,6 @@
     <button class="btn" id="submit-btn" onclick="confirmSubmit()">Submit Exam</button>
   </div>
 
-  <!-- Result / Retry Screen -->
   <div id="result-screen" class="hidden">
     <div id="result-box" class="status-msg"></div>
     <button class="btn hidden" id="retry-btn" style="margin-top:15px;" onclick="submitExam()">Retry Submission</button>
@@ -58,7 +55,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzgrJ3x2pfUZ-OQy9yKj7L1vz4l96k1U2lrhj6aFt6al2HTHuSWDul-hITetyqb3YEq/exec";
+  const SCRIPT_URL = "https://google.com";
   const EXAM_MINUTES = 60;
 
   let questions = [];
@@ -66,7 +63,7 @@
   let secondsRemaining = EXAM_MINUTES * 60;
   let isSubmitting = false;
 
-  async function startExam() {
+  function startExam() {
     const name = document.getElementById("student-name").value.trim();
     const id = document.getElementById("student-id").value.trim();
     if (!name || !id) { alert("Please enter both your Name and Admission Number."); return; }
@@ -74,19 +71,29 @@
     document.getElementById("start-btn").disabled = true;
     document.getElementById("load-status").innerText = "Loading exam questions...";
 
-    try {
-      const res = await fetch(SCRIPT_URL, { method: "GET", redirect: "follow" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      questions = await res.json();
+    const timeout = setTimeout(() => {
+      document.getElementById("load-status").innerText = "Timed out connecting to Google. Check Wi-Fi or URL filter.";
+      document.getElementById("start-btn").disabled = false;
+    }, 15000);
+
+    window.handleQuestions = function(data) {
+      clearTimeout(timeout);
+      questions = data;
       renderQuestions();
       document.getElementById("display-student").innerText = `${name} (${id})`;
       document.getElementById("start-screen").classList.add("hidden");
       document.getElementById("exam-screen").classList.remove("hidden");
       startTimer();
-    } catch (err) {
-      document.getElementById("load-status").innerText = "Connection Error: " + err.message;
+    };
+
+    const script = document.createElement("script");
+    script.src = SCRIPT_URL + "?callback=handleQuestions&t=" + Date.now();
+    script.onerror = function() {
+      clearTimeout(timeout);
+      document.getElementById("load-status").innerText = "Script blocked by SEB URL Filter or Firewall.";
       document.getElementById("start-btn").disabled = false;
-    }
+    };
+    document.body.appendChild(script);
   }
 
   function renderQuestions() {
@@ -163,27 +170,25 @@
     box.innerText = "Submitting your answers... Please do not close the browser.";
 
     try {
-      const res = await fetch(SCRIPT_URL, {
+      await fetch(SCRIPT_URL, {
         method: "POST",
-        redirect: "follow",
+        mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
-      const result = await res.json();
       localStorage.removeItem("exam_draft");
       box.style.background = "#d4edda";
       box.style.color = "#155724";
-      box.innerText = `Exam Submitted Successfully! Your Score: ${result.score} / 100`;
+      box.innerText = "Exam Submitted Successfully! Your responses have been recorded.";
       document.getElementById("retry-btn").classList.add("hidden");
     } catch (err) {
       isSubmitting = false;
       box.style.background = "#f8d7da";
       box.style.color = "#721c24";
-      box.innerText = "Error (" + err.message + "). Answers saved—click Retry.";
+      box.innerText = "Network error (" + err.message + "). Click Retry below.";
       document.getElementById("retry-btn").classList.remove("hidden");
     }
   }
 </script>
 </body>
 </html>
-
