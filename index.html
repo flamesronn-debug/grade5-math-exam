@@ -99,7 +99,7 @@
 
     <div class="section-banner">
       <span id="section-title">Section 1 of 4</span>
-      <span id="section-progress">Questions 1–10</span>
+      <span id="section-progress">Questions 1-10</span>
     </div>
 
     <div id="questions-container"></div>
@@ -148,7 +148,6 @@
     document.getElementById("start-btn").disabled = true;
     document.getElementById("load-status").innerText = "Starting exam and checking camera...";
 
-    // Load questions immediately in parallel so camera permission never blocks exam start
     loadQuestions(name, id);
 
     try {
@@ -255,7 +254,7 @@
       else if (isDone) cls += " done";
       if (pageOfQ === currentSection) cls += " current-page";
 
-      html += '<button type="button" class="' + cls + '" onclick="jumpToQuestion(' + idx + ')">' + (idx + 1) + '</button>';
+      html += "<button type='button' class='" + cls + "' onclick='jumpToQuestion(" + idx + ")'>" + (idx + 1) + "</button>";
     }
 
     nav.innerHTML = html;
@@ -291,7 +290,7 @@
     var flags = JSON.parse(localStorage.getItem("exam_flags") || "{}");
 
     document.getElementById("section-title").innerText = "Section " + (currentSection + 1) + " of " + totalSections;
-    document.getElementById("section-progress").innerText = "Questions " + (start + 1) + "–" + end + " of " + questions.length;
+    document.getElementById("section-progress").innerText = "Questions " + (start + 1) + "-" + end + " of " + questions.length;
 
     var cardsHtml = "";
     for (var idx = start; idx < end; idx++) {
@@ -303,21 +302,21 @@
       var optionsHtml = "";
       for (var j = 0; j < q.options.length; j++) {
         var opt = q.options[j];
-        var safeOpt = String(opt).replace(/"/g, "&quot;");
+        var safeOpt = String(opt).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
         var checked = saved[q.id] === String(opt) ? "checked" : "";
-        optionsHtml += '<label class="option-label"><input type="radio" name="q_' + q.id + '" value="' + safeOpt + '" ' + checked + ' onchange="saveProgress('' + q.id + '', this.value)"> ' + opt + '</label>';
+        optionsHtml += "<label class='option-label'><input type='radio' name='q_" + q.id + "' value='" + safeOpt + "' " + checked + " onchange='handleOptionChange(this)'> " + opt + "</label>";
       }
 
-      cardsHtml += '<div id="card_' + idx + '" class="question-card ' + (isFlagged ? 'card-flagged' : '') + '">' +
-        '<div class="q-header">' +
-          '<span>' + (idx + 1) + '. ' + q.question + '</span>' +
-          '<div class="q-actions">' +
-            '<button type="button" class="flag-btn ' + (isFlagged ? 'active' : '') + '" onclick="toggleFlag('' + q.id + '')">' + flagLabel + '</button>' +
-            '<span class="marks-badge">' + q.marks + ' ' + markLabel + '</span>' +
-          '</div>' +
-        '</div>' +
+      cardsHtml += "<div id='card_" + idx + "' class='question-card " + (isFlagged ? "card-flagged" : "") + "'>" +
+        "<div class='q-header'>" +
+          "<span>" + (idx + 1) + ". " + q.question + "</span>" +
+          "<div class='q-actions'>" +
+            "<button type='button' class='flag-btn " + (isFlagged ? "active" : "") + "' onclick='toggleFlag("" + q.id + "")'>" + flagLabel + "</button>" +
+            "<span class='marks-badge'>" + q.marks + " " + markLabel + "</span>" +
+          "</div>" +
+        "</div>" +
         optionsHtml +
-      '</div>';
+      "</div>";
     }
 
     document.getElementById("questions-container").innerHTML = cardsHtml;
@@ -333,6 +332,11 @@
 
     renderNavigator();
     if (scrollTop) window.scrollTo(0, 0);
+  }
+
+  function handleOptionChange(radioEl) {
+    var qId = radioEl.name.replace("q_", "");
+    saveProgress(qId, radioEl.value);
   }
 
   function changeSection(step) {
@@ -367,8 +371,8 @@
     var flagCount = Object.keys(flags).length;
 
     var msg = "You have completed " + answeredCount + " of " + questions.length + " questions.";
-    if (flagCount > 0) msg += "\nYou still have " + flagCount + " flagged question(s) marked in orange.";
-    msg += "\n\nAre you sure you want to submit your exam?";
+    if (flagCount > 0) msg += " You still have " + flagCount + " flagged question(s) marked in orange.";
+    msg += " Are you sure you want to submit your exam?";
 
     if (confirm(msg)) {
       clearInterval(timerInterval);
