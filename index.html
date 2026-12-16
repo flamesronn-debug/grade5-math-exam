@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -133,7 +134,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://google.com";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4I-pA9INwVMPCV0tac-SBwQB7AFLZllD6IGJPGG1i_32Zv_bUzK28zOazh6yYGYdj/exec";
   const EXAM_MINUTES = 60;
   const QUESTIONS_PER_PAGE = 10;
 
@@ -172,3 +173,197 @@
       const analyser = audioCtx.createAnalyser();
       analyser.fftSize = 256;
       source.connect(analyser);
+Use code with caution.
+const dataArray = new Uint8Array(analyser.frequencyBinCount);
+setInterval(() => {
+analyser.getByteFrequencyData(dataArray);
+const avg = dataArray.reduce((a, b) => a + b, 0) / dataArray.length;
+const pct = Math.min(100, Math.round(avg * 2));
+const bar = document.getElementById("mic-bar");
+const alertBox = document.getElementById("noise-alert");
+bar.style.width = pct + "%";
+if (pct > 45) {
+bar.style.background = "#dc3545";
+alertBox.style.display = "block";
+if (Date.now() - lastNoiseTime > 5000) {
+noiseWarnings++;
+lastNoiseTime = Date.now();
+}
+} else {
+bar.style.background = "#28a745";
+alertBox.style.display = "none";
+}
+}, 250);
+} catch (e) {}
+}
+function loadQuestions(name, id) {
+document.getElementById("load-status").innerText = "Loading exam questions...";
+const timeout = setTimeout(() => {
+document.getElementById("load-status").innerText = "Timed out connecting to Google. Check Wi-Fi.";
+document.getElementById("start-btn").disabled = false;
+}, 15000);
+window.handleQuestions = function(data) {
+clearTimeout(timeout);
+questions = data;
+document.getElementById("display-student").innerText = ${name} (${id});
+document.getElementById("start-screen").classList.add("hidden");
+document.getElementById("exam-screen").classList.remove("hidden");
+renderNavigator();
+renderSection();
+startTimer();
+};
+const script = document.createElement("script");
+script.src = SCRIPT_URL + "?callback=handleQuestions&t=" + Date.now();
+script.onerror = function() {
+clearTimeout(timeout);
+document.getElementById("load-status").innerText = "Script blocked by SEB URL Filter.";
+document.getElementById("start-btn").disabled = false;
+};
+document.body.appendChild(script);
+}
+function renderNavigator() {
+const saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
+const flags = JSON.parse(localStorage.getItem("exam_flags") || "{}");
+const nav = document.getElementById("question-navigator");
+let doneCount = 0;
+let flagCount = 0;
+nav.innerHTML = questions.map((q, idx) => {
+const isDone = saved[q.id] !== undefined;
+const isFlagged = !!flags[q.id];
+if (isDone) doneCount++;
+if (isFlagged) flagCount++;
+const pageOfQ = Math.floor(idx / QUESTIONS_PER_PAGE);
+let cls = "q-num-btn";
+if (isFlagged) cls += " flagged";
+else if (isDone) cls += " done";
+if (pageOfQ === currentSection) cls += " current-page";
+return <button type="button" class="${cls}" onclick="jumpToQuestion(${idx})">${idx + 1}</button>;
+}).join("");
+const notDoneCount = questions.length - doneCount;
+document.getElementById("summary-counts").innerText = Done: ${doneCount} | Not Done: ${notDoneCount} | Flagged: ${flagCount};
+}
+function jumpToQuestion(qIndex) {
+const targetSection = Math.floor(qIndex / QUESTIONS_PER_PAGE);
+if (targetSection !== currentSection) {
+currentSection = targetSection;
+renderSection(false);
+}
+renderNavigator();
+const card = document.getElementById(card_${qIndex});
+if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function toggleFlag(qId) {
+const flags = JSON.parse(localStorage.getItem("exam_flags") || "{}");
+if (flags[qId]) delete flags[qId];
+else flags[qId] = true;
+localStorage.setItem("exam_flags", JSON.stringify(flags));
+renderNavigator();
+renderSection(false);
+}
+function renderSection(scrollTop = true) {
+const totalSections = Math.ceil(questions.length / QUESTIONS_PER_PAGE);
+const start = currentSection * QUESTIONS_PER_PAGE;
+const end = Math.min(start + QUESTIONS_PER_PAGE, questions.length);
+const slice = questions.slice(start, end);
+const saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
+const flags = JSON.parse(localStorage.getItem("exam_flags") || "{}");
+document.getElementById("section-title").innerText = Section ${currentSection + 1} of ${totalSections};
+document.getElementById("section-progress").innerText = Questions ${start + 1}–${end} of ${questions.length};
+const container = document.getElementById("questions-container");
+container.innerHTML = slice.map((q, idx) => {
+const globalIdx = start + idx;
+const isFlagged = !!flags[q.id];
+const optionsHtml = q.options.map(opt => {
+const safeOpt = String(opt).replace(/"/g, '"');
+const checked = saved[q.id] === String(opt) ? "checked" : "";
+return '<input type="radio" name="q_' + q.id + '" value="' + safeOpt + '" ' + checked + ' onchange="saveProgress('' + q.id + '', this.value)"> ' + opt + '';
+}).join("");
+return <div id="card_${globalIdx}" class="question-card ${isFlagged ? 'card-flagged' : ''}"> <div class="q-header"> <span>${globalIdx + 1}. ${q.question}</span> <div class="q-actions"> <button type="button" class="flag-btn ${isFlagged ? 'active' : ''}" onclick="toggleFlag('${q.id}')"> ${isFlagged ? '⚑ Flagged' : '⚐ Flag'} </button> <span class="marks-badge">${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}</span> </div> </div> ${optionsHtml} </div>;
+}).join("");
+document.getElementById("prev-btn").style.visibility = currentSection === 0 ? "hidden" : "visible";
+if (currentSection === totalSections - 1) {
+document.getElementById("next-btn").classList.add("hidden");
+document.getElementById("submit-btn").classList.remove("hidden");
+} else {
+document.getElementById("next-btn").classList.remove("hidden");
+document.getElementById("submit-btn").classList.add("hidden");
+}
+renderNavigator();
+if (scrollTop) window.scrollTo(0, 0);
+}
+function changeSection(step) {
+currentSection += step;
+renderSection(true);
+}
+function saveProgress(qId, val) {
+const saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
+saved[qId] = val;
+localStorage.setItem("exam_draft", JSON.stringify(saved));
+renderNavigator();
+}
+function startTimer() {
+timerInterval = setInterval(() => {
+secondsRemaining--;
+const mins = Math.floor(secondsRemaining / 60);
+const secs = secondsRemaining % 60;
+document.getElementById("timer-display").innerText = ${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')};
+if (secondsRemaining <= 0) {
+clearInterval(timerInterval);
+submitExam();
+}
+}, 1000);
+}
+function confirmSubmit() {
+const saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
+const flags = JSON.parse(localStorage.getItem("exam_flags") || "{}");
+const answeredCount = Object.keys(saved).length;
+const flagCount = Object.keys(flags).length;
+let msg = You have completed ${answeredCount} of ${questions.length} questions.;
+if (flagCount > 0) msg += \nYou still have ${flagCount} flagged question(s) marked in orange.;
+msg += \n\nAre you sure you want to submit your exam?;
+if (confirm(msg)) {
+clearInterval(timerInterval);
+submitExam();
+}
+}
+async function submitExam() {
+if (isSubmitting) return;
+isSubmitting = true;
+document.getElementById("submit-btn").disabled = true;
+const answers = JSON.parse(localStorage.getItem("exam_draft") || "{}");
+const payload = {
+studentName: document.getElementById("student-name").value.trim(),
+studentId: document.getElementById("student-id").value.trim(),
+answers: answers,
+proctorFlags: noiseWarnings === -1 ? "No Camera/Mic" : Noise Alerts: ${noiseWarnings}
+};
+document.getElementById("exam-screen").classList.add("hidden");
+document.getElementById("proctor-hud").classList.add("hidden");
+document.getElementById("result-screen").classList.remove("hidden");
+const box = document.getElementById("result-box");
+box.style.background = "#e8f0fe";
+box.style.color = "#1967d2";
+box.innerText = "Submitting your answers... Please do not close the browser.";
+try {
+await fetch(SCRIPT_URL, {
+method: "POST",
+mode: "no-cors",
+headers: { "Content-Type": "text/plain;charset=utf-8" },
+body: JSON.stringify(payload)
+});
+localStorage.removeItem("exam_draft");
+localStorage.removeItem("exam_flags");
+box.style.background = "#d4edda";
+box.style.color = "#155724";
+box.innerText = "Exam Submitted Successfully! Your responses have been recorded.";
+document.getElementById("retry-btn").classList.add("hidden");
+} catch (err) {
+isSubmitting = false;
+box.style.background = "#f8d7da";
+box.style.color = "#721c24";
+box.innerText = "Network error (" + err.message + "). Click Retry below.";
+document.getElementById("retry-btn").classList.remove("hidden");
+}
+}
+
+
