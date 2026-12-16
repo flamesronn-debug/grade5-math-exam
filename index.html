@@ -3,192 +3,172 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Grade 5 Mathematics Exam (100 Marks)</title>
+  <title>Grade 5 Mathematics Exam (Proctored CBT)</title>
   <style>
     body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
-    .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 12px; margin-bottom: 20px; position: sticky; top: 0; background: #fff; z-index: 10; }
+    .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 12px; margin-bottom: 16px; position: sticky; top: 0; background: #fff; z-index: 20; }
     .timer { font-size: 1.2rem; font-weight: bold; color: #d9534f; background: #fdf2f2; padding: 8px 14px; border-radius: 5px; border: 1px solid #d9534f; }
     .login-box input { width: 100%; padding: 10px; margin: 8px 0 16px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 1rem; }
-    .btn { background: #0056b3; color: #fff; border: none; padding: 12px 24px; font-size: 1rem; border-radius: 5px; cursor: pointer; }
+    .btn { background: #0056b3; color: #fff; border: none; padding: 11px 20px; font-size: 0.95rem; border-radius: 5px; cursor: pointer; }
     .btn:hover { background: #004494; }
     .btn:disabled { background: #999; cursor: not-allowed; }
-    .question-card { border: 1px solid #e0e0e0; padding: 16px; margin-bottom: 16px; border-radius: 6px; background: #fafafa; }
-    .q-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; }
+    .btn-secondary { background: #6c757d; }
+    .btn-secondary:hover { background: #545b62; }
+    .btn-success { background: #28a745; }
+    .btn-success:hover { background: #218838; }
+
+    /* Question Navigator Grid */
+    .nav-panel { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 12px; margin-bottom: 18px; }
+    .nav-legend { display: flex; flex-wrap: wrap; gap: 15px; font-size: 0.85rem; margin-bottom: 10px; align-items: center; }
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .legend-box { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid #ccc; }
+    .q-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; }
+    .q-num-btn { padding: 6px 0; border: 1px solid #ccc; border-radius: 4px; background: #e9ecef; color: #333; font-weight: bold; font-size: 0.85rem; cursor: pointer; text-align: center; }
+    .q-num-btn:hover { opacity: 0.85; }
+    .q-num-btn.done { background: #28a745; color: #fff; border-color: #218838; }
+    .q-num-btn.flagged { background: #fd7e14; color: #fff; border-color: #e86800; }
+    .q-num-btn.current-page { outline: 2px solid #0056b3; outline-offset: 1px; }
+
+    /* Question Cards & Flagging */
+    .question-card { border: 1px solid #e0e0e0; padding: 16px; margin-bottom: 16px; border-radius: 6px; background: #fafafa; scroll-margin-top: 90px; }
+    .question-card.card-flagged { border-left: 5px solid #fd7e14; background: #fff9f2; }
+    .q-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-weight: bold; margin-bottom: 10px; }
+    .q-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .marks-badge { background: #e8f0fe; color: #1967d2; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem; }
+    .flag-btn { background: #fff; border: 1px solid #fd7e14; color: #d96500; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; }
+    .flag-btn.active { background: #fd7e14; color: #fff; }
     .option-label { display: block; padding: 8px 12px; margin: 6px 0; background: #fff; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; }
     .option-label:hover { background: #f0f7ff; }
     .hidden { display: none; }
     .status-msg { padding: 15px; border-radius: 5px; margin-top: 20px; font-weight: bold; text-align: center; }
+    .section-banner { background: #e8f0fe; color: #004494; padding: 10px 15px; border-radius: 5px; font-weight: bold; margin-bottom: 16px; display: flex; justify-content: space-between; }
+    .nav-bar { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 15px; border-top: 1px solid #ddd; }
+
+    /* Proctoring Floating Box */
+    #proctor-hud { position: fixed; bottom: 15px; right: 15px; width: 185px; background: #111; color: #fff; border-radius: 8px; padding: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); z-index: 999; font-size: 0.75rem; }
+    #proctor-hud video { width: 100%; height: 105px; object-fit: cover; border-radius: 4px; background: #000; transform: scaleX(-1); }
+    .rec-dot { display: inline-block; width: 8px; height: 8px; background: #ff3b30; border-radius: 50%; margin-right: 5px; animation: blink 1s infinite; }
+    @keyframes blink { 50% { opacity: 0.2; } }
+    .mic-bar-bg { width: 100%; height: 6px; background: #333; border-radius: 3px; margin-top: 6px; overflow: hidden; }
+    #mic-bar { height: 100%; width: 0%; background: #28a745; transition: width 0.1s; }
+    #noise-alert { color: #ffcc00; font-weight: bold; margin-top: 4px; display: none; }
   </style>
 </head>
 <body>
 
 <div class="container">
+  <!-- Start Screen -->
   <div id="start-screen" class="login-box">
-    <h2>Grade 5 Mathematics Assessment (100 Marks)</h2>
-    <p>Duration: <strong>60 Minutes</strong> | Answer all questions before time runs out.</p>
+    <div style="text-align:center; border-bottom:2px solid #0056b3; padding-bottom:10px; margin-bottom:15px;">
+      <h2 style="margin:0; color:#0056b3;">GRADE 5 MATHEMATICS ASSESSMENT (100 MARKS)</h2>
+      <p style="margin:4px 0 0; color:#555;">Proctored Exam | Duration: <strong>60 Minutes</strong> | 4 Sections</p>
+    </div>
+
+    <div style="background:#f0f7ff; border-left:4px solid #0056b3; padding:12px; margin-bottom:18px; font-size:0.95rem;">
+      <strong>INSTRUCTIONS TO CANDIDATES:</strong>
+      <ul style="margin:8px 0 0; padding-left:20px;">
+        <li>This session is <strong>webcam and audio monitored</strong>. Remain seated and silent.</li>
+        <li>The exam has <strong>4 Sections (1 page per section)</strong>. Use the <strong>Question Navigator</strong> at the top to check <em>Done</em>, <em>Not Done</em>, or <em>Flagged</em> questions and jump to any number.</li>
+        <li>Click <strong>Flag</strong> on any hard question to mark it orange and return to it later.</li>
+      </ul>
+    </div>
+
     <label>Full Name:</label>
     <input type="text" id="student-name" placeholder="Enter your full name" required>
     <label>Admission / Assessment Number:</label>
     <input type="text" id="student-id" placeholder="Enter your student ID" required>
-    <button class="btn" id="start-btn" onclick="startExam()">Start Exam</button>
+    <button class="btn" id="start-btn" onclick="initProctoringAndStart()">Enable Camera & Start Exam</button>
     <p id="load-status" style="color:#d9534f; font-weight:bold;"></p>
   </div>
 
+  <!-- Exam Screen -->
   <div id="exam-screen" class="hidden">
     <div class="header">
       <div>
         <strong id="display-student"></strong>
-        <div style="font-size: 0.85rem; color: #555;">Total: 100 Marks</div>
+        <div style="font-size: 0.85rem; color: #555;" id="summary-counts">Done: 0 | Not Done: 40 | Flagged: 0</div>
       </div>
       <div class="timer" id="timer-display">60:00</div>
     </div>
+
+    <!-- Question Navigator Bar -->
+    <div class="nav-panel">
+      <div class="nav-legend">
+        <strong>Question Navigator:</strong>
+        <span class="legend-item"><span class="legend-box" style="background:#28a745;"></span> Done</span>
+        <span class="legend-item"><span class="legend-box" style="background:#e9ecef;"></span> Not Done</span>
+        <span class="legend-item"><span class="legend-box" style="background:#fd7e14;"></span> Flagged</span>
+      </div>
+      <div class="q-grid" id="question-navigator"></div>
+    </div>
+
+    <div class="section-banner">
+      <span id="section-title">Section 1 of 4</span>
+      <span id="section-progress">Questions 1–10</span>
+    </div>
+
     <div id="questions-container"></div>
-    <button class="btn" id="submit-btn" onclick="confirmSubmit()">Submit Exam</button>
+
+    <div class="nav-bar">
+      <button class="btn btn-secondary" id="prev-btn" onclick="changeSection(-1)">&larr; Previous Section</button>
+      <button class="btn" id="next-btn" onclick="changeSection(1)">Next Section &rarr;</button>
+      <button class="btn btn-success hidden" id="submit-btn" onclick="confirmSubmit()">Submit Exam</button>
+    </div>
   </div>
 
+  <!-- Result / Retry Screen -->
   <div id="result-screen" class="hidden">
     <div id="result-box" class="status-msg"></div>
     <button class="btn hidden" id="retry-btn" style="margin-top:15px;" onclick="submitExam()">Retry Submission</button>
   </div>
 </div>
 
+<!-- Proctoring Floating Box -->
+<div id="proctor-hud" class="hidden">
+  <div style="margin-bottom:4px;"><span class="rec-dot"></span><strong>PROCTORING ACTIVE</strong></div>
+  <video id="webcam-video" autoplay muted playsinline></video>
+  <div class="mic-bar-bg"><div id="mic-bar"></div></div>
+  <div id="noise-alert">⚠ Audio detected! Stay silent.</div>
+</div>
+
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4I-pA9INwVMPCV0tac-SBwQB7AFLZllD6IGJPGG1i_32Zv_bUzK28zOazh6yYGYdj/exec";
+  const SCRIPT_URL = "https://google.com";
   const EXAM_MINUTES = 60;
+  const QUESTIONS_PER_PAGE = 10;
 
   let questions = [];
+  let currentSection = 0;
   let timerInterval;
   let secondsRemaining = EXAM_MINUTES * 60;
   let isSubmitting = false;
+  let noiseWarnings = 0;
+  let lastNoiseTime = 0;
 
-  function startExam() {
+  async function initProctoringAndStart() {
     const name = document.getElementById("student-name").value.trim();
     const id = document.getElementById("student-id").value.trim();
     if (!name || !id) { alert("Please enter both your Name and Admission Number."); return; }
 
     document.getElementById("start-btn").disabled = true;
-    document.getElementById("load-status").innerText = "Loading exam questions...";
-
-    const timeout = setTimeout(() => {
-      document.getElementById("load-status").innerText = "Timed out connecting to Google. Check Wi-Fi or URL filter.";
-      document.getElementById("start-btn").disabled = false;
-    }, 15000);
-
-    window.handleQuestions = function(data) {
-      clearTimeout(timeout);
-      questions = data;
-      renderQuestions();
-      document.getElementById("display-student").innerText = `${name} (${id})`;
-      document.getElementById("start-screen").classList.add("hidden");
-      document.getElementById("exam-screen").classList.remove("hidden");
-      startTimer();
-    };
-
-    const script = document.createElement("script");
-    script.src = SCRIPT_URL + "?callback=handleQuestions&t=" + Date.now();
-    script.onerror = function() {
-      clearTimeout(timeout);
-      document.getElementById("load-status").innerText = "Script blocked by SEB URL Filter or Firewall.";
-      document.getElementById("start-btn").disabled = false;
-    };
-    document.body.appendChild(script);
-  }
-
-  function renderQuestions() {
-    const container = document.getElementById("questions-container");
-    const saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
-
-    container.innerHTML = questions.map((q, index) => `
-      <div class="question-card">
-        <div class="q-header">
-          <span>${index + 1}. ${q.question}</span>
-          <span class="marks-badge">${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}</span>
-        </div>
-        ${q.options.map(opt => {
-          const checked = saved[q.id] === String(opt) ? "checked" : "";
-          return `
-            <label class="option-label">
-              <input type="radio" name="q_${q.id}" value="${String(opt).replace(/"/g, '&quot;')}" ${checked} onchange="saveProgress('${q.id}', this.value)">
-              ${opt}
-            </label>
-          `;
-        }).join("")}
-      </div>
-    `).join("");
-  }
-
-  function saveProgress(qId, val) {
-    const saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
-    saved[qId] = val;
-    localStorage.setItem("exam_draft", JSON.stringify(saved));
-  }
-
-  function startTimer() {
-    timerInterval = setInterval(() => {
-      secondsRemaining--;
-      const mins = Math.floor(secondsRemaining / 60);
-      const secs = secondsRemaining % 60;
-      document.getElementById("timer-display").innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-      if (secondsRemaining <= 0) {
-        clearInterval(timerInterval);
-        submitExam();
-      }
-    }, 1000);
-  }
-
-  function confirmSubmit() {
-    if (confirm("Are you sure you want to submit your exam?")) {
-      clearInterval(timerInterval);
-      submitExam();
-    }
-  }
-
-  async function submitExam() {
-    if (isSubmitting) return;
-    isSubmitting = true;
-    document.getElementById("submit-btn").disabled = true;
-
-    const answers = {};
-    questions.forEach(q => {
-      const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
-      if (selected) answers[q.id] = selected.value;
-    });
-
-    const payload = {
-      studentName: document.getElementById("student-name").value.trim(),
-      studentId: document.getElementById("student-id").value.trim(),
-      answers: answers
-    };
-
-    document.getElementById("exam-screen").classList.add("hidden");
-    document.getElementById("result-screen").classList.remove("hidden");
-    const box = document.getElementById("result-box");
-    box.style.background = "#e8f0fe";
-    box.style.color = "#1967d2";
-    box.innerText = "Submitting your answers... Please do not close the browser.";
+    document.getElementById("load-status").innerText = "Activating camera & microphone...";
 
     try {
-      await fetch(SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      localStorage.removeItem("exam_draft");
-      box.style.background = "#d4edda";
-      box.style.color = "#155724";
-      box.innerText = "Exam Submitted Successfully! Your responses have been recorded.";
-      document.getElementById("retry-btn").classList.add("hidden");
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      document.getElementById("webcam-video").srcObject = stream;
+      document.getElementById("proctor-hud").classList.remove("hidden");
+      startAudioMonitor(stream);
     } catch (err) {
-      isSubmitting = false;
-      box.style.background = "#f8d7da";
-      box.style.color = "#721c24";
-      box.innerText = "Network error (" + err.message + "). Click Retry below.";
-      document.getElementById("retry-btn").classList.remove("hidden");
+      noiseWarnings = -1;
     }
+
+    loadQuestions(name, id);
   }
-</script>
-</body>
-</html>
+
+  function startAudioMonitor(stream) {
+    try {
+      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const source = audioCtx.createMediaStreamSource(stream);
+      const analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 256;
+      source.connect(analyser);
