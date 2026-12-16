@@ -34,7 +34,7 @@
     <label>Admission / Assessment Number:</label>
     <input type="text" id="student-id" placeholder="Enter your student ID" required>
     <button class="btn" id="start-btn" onclick="startExam()">Start Exam</button>
-    <p id="load-status" style="color:#666;"></p>
+    <p id="load-status" style="color:#d9534f; font-weight:bold;"></p>
   </div>
 
   <!-- Exam Screen -->
@@ -75,7 +75,8 @@
     document.getElementById("load-status").innerText = "Loading exam questions...";
 
     try {
-      const res = await fetch(SCRIPT_URL);
+      const res = await fetch(SCRIPT_URL, { method: "GET", redirect: "follow" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
       questions = await res.json();
       renderQuestions();
       document.getElementById("display-student").innerText = `${name} (${id})`;
@@ -83,7 +84,7 @@
       document.getElementById("exam-screen").classList.remove("hidden");
       startTimer();
     } catch (err) {
-      document.getElementById("load-status").innerText = "Error loading questions. Check your internet connection and try again.";
+      document.getElementById("load-status").innerText = "Connection Error: " + err.message;
       document.getElementById("start-btn").disabled = false;
     }
   }
@@ -164,6 +165,7 @@
     try {
       const res = await fetch(SCRIPT_URL, {
         method: "POST",
+        redirect: "follow",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
@@ -177,7 +179,7 @@
       isSubmitting = false;
       box.style.background = "#f8d7da";
       box.style.color = "#721c24";
-      box.innerText = "Network error while submitting. Your answers are saved safely—click Retry below once internet is back.";
+      box.innerText = "Error (" + err.message + "). Answers saved—click Retry.";
       document.getElementById("retry-btn").classList.remove("hidden");
     }
   }
