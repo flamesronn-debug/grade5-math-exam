@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Grade 5 Mathematics Exam (100 Marks)</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
+    .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 12px; margin-bottom: 20px; position: sticky; top: 0; background: #fff; z-index: 10; }
+    .timer { font-size: 1.2rem; font-weight: bold; color: #d9534f; background: #fdf2f2; padding: 8px 14px; border-radius: 5px; border: 1px solid #d9534f; }
+    .login-box input { width: 100%; padding: 10px; margin: 8px 0 16px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 1rem; }
+    .btn { background: #0056b3; color: #fff; border: none; padding: 12px 24px; font-size: 1rem; border-radius: 5px; cursor: pointer; }
+    .btn:hover { background: #004494; }
+    .btn:disabled { background: #999; cursor: not-allowed; }
+    .question-card { border: 1px solid #e0e0e0; padding: 16px; margin-bottom: 16px; border-radius: 6px; background: #fafafa; }
+    .q-header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; }
+    .marks-badge { background: #e8f0fe; color: #1967d2; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem; }
+    .option-label { display: block; padding: 8px 12px; margin: 6px 0; background: #fff; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; }
+    .option-label:hover { background: #f0f7ff; }
+    .hidden { display: none; }
+    .status-msg { padding: 15px; border-radius: 5px; margin-top: 20px; font-weight: bold; text-align: center; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Start Screen -->
+  <div id="start-screen" class="login-box">
+    <h2>Grade 5 Mathematics Assessment (100 Marks)</h2>
+    <p>Duration: <strong>60 Minutes</strong> | Answer all questions before time runs out.</p>
+    <label>Full Name:</label>
+    <input type="text" id="student-name" placeholder="Enter your full name" required>
+    <label>Admission / Assessment Number:</label>
+    <input type="text" id="student-id" placeholder="Enter your student ID" required>
+    <button class="btn" id="start-btn" onclick="startExam()">Start Exam</button>
+    <p id="load-status" style="color:#666;"></p>
+  </div>
+
+  <!-- Exam Screen -->
+  <div id="exam-screen" class="hidden">
+    <div class="header">
+      <div>
+        <strong id="display-student"></strong>
+        <div style="font-size: 0.85rem; color: #555;">Total: 100 Marks</div>
+      </div>
+      <div class="timer" id="timer-display">60:00</div>
+    </div>
+    <div id="questions-container"></div>
+    <button class="btn" id="submit-btn" onclick="confirmSubmit()">Submit Exam</button>
+  </div>
+
+  <!-- Result / Retry Screen -->
+  <div id="result-screen" class="hidden">
+    <div id="result-box" class="status-msg"></div>
+    <button class="btn hidden" id="retry-btn" style="margin-top:15px;" onclick="submitExam()">Retry Submission</button>
+  </div>
+</div>
+
+<script>
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzgrJ3x2pfUZ-OQy9yKj7L1vz4l96k1U2lrhj6aFt6al2HTHuSWDul-hITetyqb3YEq/exec";
+  const EXAM_MINUTES = 60;
+
+  let questions = [];
+  let timerInterval;
+  let secondsRemaining = EXAM_MINUTES * 60;
+  let isSubmitting = false;
+
+  async function startExam() {
+    const name = document.getElementById("student-name").value.trim();
+    const id = document.getElementById("student-id").value.trim();
+    if (!name || !id) { alert("Please enter both your Name and Admission Number."); return; }
+
+    document.getElementById("start-btn").disabled = true;
+    document.getElementById("load-status").innerText = "Loading exam questions...";
+
+    try {
+      const res = await fetch(SCRIPT_URL);
+      questions = await res.json();
+      renderQuestions();
+      document.getElementById("display-student").innerText = `${name} (${id})`;
+      document.getElementById("start-screen").classList.add("hidden");
+      document.getElementById("exam-screen").classList.remove("hidden");
+      startTimer();
+    } catch (err) {
+      document.getElementById("load-status").innerText = "Error loading questions. Check your internet connection and try again.";
+      document.getElementById("start-btn").disabled = false;
+    }
+  }
+
+  function renderQuestions() {
+    const container = document.getElementById("questions-container");
+    const saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
+
+    container.innerHTML = questions.map((q, index) => `
+      <div class="question-card">
+        <div class="q-header">
+          <span>${index + 1}. ${q.question}</span>
+          <span class="marks-badge">${q.marks} ${q.marks === 1 ? 'Mark' : 'Marks'}</span>
+        </div>
+        ${q.options.map(opt => {
+          const checked = saved[q.id] === String(opt) ? "checked" : "";
+          return `
+            <label class="option-label">
+              <input type="radio" name="q_${q.id}" value="${String(opt).replace(/"/g, '&quot;')}" ${checked} onchange="saveProgress('${q.id}', this.value)">
+              ${opt}
+            </label>
+          `;
+        }).join("")}
+      </div>
+    `).join("");
+  }
+
+  function saveProgress(qId, val) {
+    const saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
+    saved[qId] = val;
+    localStorage.setItem("exam_draft", JSON.stringify(saved));
+  }
+
+  function startTimer() {
+    timerInterval = setInterval(() => {
+      secondsRemaining--;
+      const mins = Math.floor(secondsRemaining / 60);
+      const secs = secondsRemaining % 60;
+      document.getElementById("timer-display").innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (secondsRemaining <= 0) {
+        clearInterval(timerInterval);
+        submitExam();
+      }
+    }, 1000);
+  }
+
+  function confirmSubmit() {
+    if (confirm("Are you sure you want to submit your exam?")) {
+      clearInterval(timerInterval);
+      submitExam();
+    }
+  }
+
+  async function submitExam() {
+    if (isSubmitting) return;
+    isSubmitting = true;
+    document.getElementById("submit-btn").disabled = true;
+
+    const answers = {};
+    questions.forEach(q => {
+      const selected = document.querySelector(`input[name="q_${q.id}"]:checked`);
+      if (selected) answers[q.id] = selected.value;
+    });
+
+    const payload = {
+      studentName: document.getElementById("student-name").value.trim(),
+      studentId: document.getElementById("student-id").value.trim(),
+      answers: answers
+    };
+
+    document.getElementById("exam-screen").classList.add("hidden");
+    document.getElementById("result-screen").classList.remove("hidden");
+    const box = document.getElementById("result-box");
+    box.style.background = "#e8f0fe";
+    box.style.color = "#1967d2";
+    box.innerText = "Submitting your answers... Please do not close the browser.";
+
+    try {
+      const res = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      localStorage.removeItem("exam_draft");
+      box.style.background = "#d4edda";
+      box.style.color = "#155724";
+      box.innerText = `Exam Submitted Successfully! Your Score: ${result.score} / 100`;
+      document.getElementById("retry-btn").classList.add("hidden");
+    } catch (err) {
+      isSubmitting = false;
+      box.style.background = "#f8d7da";
+      box.style.color = "#721c24";
+      box.innerText = "Network error while submitting. Your answers are saved safely—click Retry below once internet is back.";
+      document.getElementById("retry-btn").classList.remove("hidden");
+    }
+  }
+</script>
+</body>
+</html>
+
