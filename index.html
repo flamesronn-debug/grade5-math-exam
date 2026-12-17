@@ -1,403 +1,864 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Grade 5 Mathematics Exam (Proctored CBT)</title>
-  <style>
-    body { font-family: Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 20px; color: #222; }
-    .container { max-width: 900px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
-    .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 12px; margin-bottom: 16px; position: sticky; top: 0; background: #fff; z-index: 20; }
-    .timer { font-size: 1.2rem; font-weight: bold; color: #d9534f; background: #fdf2f2; padding: 8px 14px; border-radius: 5px; border: 1px solid #d9534f; }
-    .login-box input { width: 100%; padding: 10px; margin: 8px 0 16px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; font-size: 1rem; }
-    .btn { background: #0056b3; color: #fff; border: none; padding: 11px 20px; font-size: 0.95rem; border-radius: 5px; cursor: pointer; }
-    .btn:hover { background: #004494; }
-    .btn:disabled { background: #999; cursor: not-allowed; }
-    .btn-secondary { background: #6c757d; }
-    .btn-secondary:hover { background: #545b62; }
-    .btn-success { background: #28a745; }
-    .btn-success:hover { background: #218838; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 5 Science & Technology — Proctored Assessment</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --accent: #2563eb;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --danger: #dc2626;
+    --success: #16a34a;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+  body { margin: 0; background: var(--bg); color: #1e293b; user-select: none; }
 
-    .nav-panel { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 6px; padding: 12px; margin-bottom: 18px; }
-    .nav-legend { display: flex; flex-wrap: wrap; gap: 15px; font-size: 0.85rem; margin-bottom: 10px; align-items: center; }
-    .legend-item { display: flex; align-items: center; gap: 6px; }
-    .legend-box { width: 14px; height: 14px; border-radius: 3px; display: inline-block; border: 1px solid #ccc; }
-    .q-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); gap: 6px; }
-    .q-num-btn { padding: 6px 0; border: 1px solid #ccc; border-radius: 4px; background: #e9ecef; color: #333; font-weight: bold; font-size: 0.85rem; cursor: pointer; text-align: center; }
-    .q-num-btn:hover { opacity: 0.85; }
-    .q-num-btn.done { background: #28a745; color: #fff; border-color: #218838; }
-    .q-num-btn.flagged { background: #fd7e14; color: #fff; border-color: #e86800; }
-    .q-num-btn.current-page { outline: 2px solid #0056b3; outline-offset: 1px; }
+  header {
+    background: var(--primary); color: white; padding: 12px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  .timer-box {
+    background: #0f172a; padding: 8px 16px; border-radius: 6px;
+    font-size: 1.2rem; font-weight: bold; letter-spacing: 1px; color: #38bdf8;
+  }
+  .timer-box.warning { color: #f87171; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: 0.6; } }
 
-    .question-card { border: 1px solid #e0e0e0; padding: 16px; margin-bottom: 16px; border-radius: 6px; background: #fafafa; scroll-margin-top: 90px; }
-    .question-card.card-flagged { border-left: 5px solid #fd7e14; background: #fff9f2; }
-    .q-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; font-weight: bold; margin-bottom: 10px; }
-    .q-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .marks-badge { background: #e8f0fe; color: #1967d2; padding: 3px 8px; border-radius: 4px; font-size: 0.85rem; }
-    .flag-btn { background: #fff; border: 1px solid #fd7e14; color: #d96500; padding: 3px 8px; border-radius: 4px; font-size: 0.8rem; cursor: pointer; }
-    .flag-btn.active { background: #fd7e14; color: #fff; }
-    .option-label { display: block; padding: 8px 12px; margin: 6px 0; background: #fff; border: 1px solid #ddd; border-radius: 4px; cursor: pointer; }
-    .option-label:hover { background: #f0f7ff; }
-    .hidden { display: none; }
-    .status-msg { padding: 15px; border-radius: 5px; margin-top: 20px; font-weight: bold; text-align: center; }
-    .section-banner { background: #e8f0fe; color: #004494; padding: 10px 15px; border-radius: 5px; font-weight: bold; margin-bottom: 16px; display: flex; justify-content: space-between; }
-    .nav-bar { display: flex; justify-content: space-between; margin-top: 20px; padding-top: 15px; border-top: 1px solid #ddd; }
+  #login-screen, #result-screen {
+    max-width: 520px; margin: 60px auto; background: var(--card);
+    padding: 32px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+  }
+  input {
+    width: 100%; padding: 12px; margin: 8px 0 18px; border: 1px solid #cbd5e1;
+    border-radius: 6px; font-size: 1rem;
+  }
+  button {
+    background: var(--accent); color: white; border: none; padding: 12px 20px;
+    border-radius: 6px; font-size: 1rem; font-weight: 600; cursor: pointer;
+  }
+  button:hover { background: #1d4ed8; }
+  button.secondary { background: #64748b; }
+  button.danger { background: var(--danger); }
 
-    #proctor-hud { position: fixed; bottom: 15px; right: 15px; width: 185px; background: #111; color: #fff; border-radius: 8px; padding: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.35); z-index: 999; font-size: 0.75rem; }
-    #proctor-hud video { width: 100%; height: 105px; object-fit: cover; border-radius: 4px; background: #000; transform: scaleX(-1); }
-    .rec-dot { display: inline-block; width: 8px; height: 8px; background: #ff3b30; border-radius: 50%; margin-right: 5px; animation: blink 1s infinite; }
-    @keyframes blink { 50% { opacity: 0.2; } }
-    .mic-bar-bg { width: 100%; height: 6px; background: #333; border-radius: 3px; margin-top: 6px; overflow: hidden; }
-    #mic-bar { height: 100%; width: 0%; background: #28a745; transition: width 0.1s; }
-    #noise-alert { color: #ffcc00; font-weight: bold; margin-top: 4px; display: none; }
-  </style>
+  #exam-screen { display: none; height: calc(100vh - 60px); }
+  .layout { display: grid; grid-template-columns: 1fr 310px; height: 100%; gap: 16px; padding: 16px; }
+
+  .question-panel {
+    background: var(--card); border-radius: 10px; padding: 28px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow-y: auto;
+  }
+  .section-badge {
+    display: inline-block; background: #dbeafe; color: var(--primary);
+    padding: 5px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 700;
+    margin-bottom: 14px;
+  }
+  .q-text { font-size: 1.12rem; line-height: 1.65; white-space: pre-line; margin-bottom: 22px; }
+  .option-label {
+    display: block; border: 2px solid #e2e8f0; border-radius: 8px;
+    padding: 13px 16px; margin-bottom: 11px; cursor: pointer; transition: 0.15s;
+    line-height: 1.45;
+  }
+  .option-label:hover { border-color: var(--accent); background: #eff6ff; }
+  .option-label input { width: auto; margin: 0 12px 0 0; }
+  .option-label.selected { border-color: var(--accent); background: #dbeafe; font-weight: 600; }
+
+  .nav-buttons { display: flex; justify-content: space-between; border-top: 1px solid #e2e8f0; padding-top: 16px; margin-top: 12px; }
+
+  .proctor-panel {
+    background: var(--card); border-radius: 10px; padding: 16px;
+    display: flex; flex-direction: column; gap: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05); overflow-y: auto;
+  }
+  .cam-box {
+    position: relative; background: #000; border-radius: 8px; overflow: hidden;
+    height: 165px; border: 2px solid #334155;
+  }
+  video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+  .rec-dot {
+    position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.7);
+    color: #fff; font-size: 0.75rem; padding: 3px 8px; border-radius: 4px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .dot { height: 8px; width: 8px; background: #ef4444; border-radius: 50%; animation: pulse 1s infinite; }
+
+  .mic-box { background: #f8fafc; padding: 10px; border-radius: 8px; border: 1px solid #e2e8f0; font-size: 0.85rem; }
+  .meter-bar { height: 8px; background: #e2e8f0; border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .meter-fill { height: 100%; width: 0%; background: var(--success); transition: width 0.1s; }
+
+  .palette-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .p-btn {
+    padding: 7px 0; text-align: center; border-radius: 6px; font-size: 0.82rem;
+    background: #e2e8f0; color: #334155; font-weight: 600; border: none; cursor: pointer;
+  }
+  .p-btn.answered { background: var(--success); color: white; }
+  .p-btn.current { outline: 2px solid var(--primary); background: #bfdbfe; color: #1e3a8a; }
+</style>
 </head>
 <body>
 
-<div class="container">
-  <div id="start-screen" class="login-box">
-    <div style="text-align:center; border-bottom:2px solid #0056b3; padding-bottom:10px; margin-bottom:15px;">
-      <h2 style="margin:0; color:#0056b3;">GRADE 5 MATHEMATICS ASSESSMENT (100 MARKS)</h2>
-      <p style="margin:4px 0 0; color:#555;">Proctored Exam | Duration: <strong>60 Minutes</strong> | 4 Sections</p>
-    </div>
+<header>
+  <div><strong>CBC ASSESSMENT PORTAL</strong> | Grade 5 Science & Technology (100 Marks)</div>
+  <div id="student-banner"></div>
+  <div class="timer-box" id="timer">01:30:00</div>
+</header>
 
-    <div style="background:#f0f7ff; border-left:4px solid #0056b3; padding:12px; margin-bottom:18px; font-size:0.95rem;">
-      <strong>INSTRUCTIONS TO CANDIDATES:</strong>
-      <ul style="margin:8px 0 0; padding-left:20px;">
-        <li>This session is <strong>webcam and audio monitored</strong>. Remain seated and silent.</li>
-        <li>The exam has <strong>4 Sections (1 page per section)</strong>. Use the <strong>Question Navigator</strong> at the top to check <em>Done</em>, <em>Not Done</em>, or <em>Flagged</em> questions and jump to any number.</li>
-        <li>Click <strong>Flag</strong> on any hard question to mark it orange and return to it later.</li>
-      </ul>
-    </div>
+<div id="login-screen">
+  <h2 style="margin-top:0; color:var(--primary);">Candidate Verification</h2>
+  <p style="font-size:0.9rem; color:#475569;">Enter your details and allow Camera & Microphone access to begin your assessment.</p>
+  <label>Admission / Assessment Number</label>
+  <input type="text" id="student-id" placeholder="e.g. G5-014" required>
+  <label>Full Name</label>
+  <input type="text" id="student-name" placeholder="e.g. Brian Wanjala" required>
+  <div id="hw-status" style="font-size:0.85rem; margin-bottom:14px; color:#b45309;"></div>
+  <button onclick="startExamFlow()" style="width:100%;">Verify & Start Exam</button>
+</div>
 
-    <label>Full Name:</label>
-    <input type="text" id="student-name" placeholder="Enter your full name" required>
-    <label>Admission / Assessment Number:</label>
-    <input type="text" id="student-id" placeholder="Enter your student ID" required>
-    <button type="button" class="btn" id="start-btn">Enable Camera &amp; Start Exam</button>
-    <p id="load-status" style="color:#d9534f; font-weight:bold;"></p>
-  </div>
-
-  <div id="exam-screen" class="hidden">
-    <div class="header">
+<div id="exam-screen">
+  <div class="layout">
+    <div class="question-panel">
       <div>
-        <strong id="display-student"></strong>
-        <div style="font-size: 0.85rem; color: #555;" id="summary-counts">Done: 0 | Not Done: 40 | Flagged: 0</div>
+        <div class="section-badge" id="q-section">SECTION A — 1 Mark</div>
+        <div class="q-text" id="q-text">Loading question...</div>
+        <div id="options-container"></div>
       </div>
-      <div class="timer" id="timer-display">60:00</div>
-    </div>
 
-    <div class="nav-panel">
-      <div class="nav-legend">
-        <strong>Question Navigator:</strong>
-        <span class="legend-item"><span class="legend-box" style="background:#28a745;"></span> Done</span>
-        <span class="legend-item"><span class="legend-box" style="background:#e9ecef;"></span> Not Done</span>
-        <span class="legend-item"><span class="legend-box" style="background:#fd7e14;"></span> Flagged</span>
+      <div class="nav-buttons">
+        <button class="secondary" id="prev-btn" onclick="prevQuestion()">← Previous</button>
+        <button id="next-btn" onclick="nextQuestion()">Next →</button>
+        <button class="danger" id="submit-btn" onclick="confirmSubmit()" style="display:none;">Finish & Submit Exam</button>
       </div>
-      <div class="q-grid" id="question-navigator"></div>
     </div>
 
-    <div class="section-banner">
-      <span id="section-title">Section 1 of 4</span>
-      <span id="section-progress">Questions 1-10</span>
+    <div class="proctor-panel">
+      <div class="cam-box">
+        <video id="webcam" autoplay muted playsinline></video>
+        <div class="rec-dot"><span class="dot"></span> PROCTOR LIVE</div>
+      </div>
+
+      <div class="mic-box">
+        <div style="display:flex; justify-content:space-between;">
+          <span>Mic Audio Monitor</span>
+          <span id="noise-count" style="color:var(--danger); font-weight:bold;">Warnings: 0</span>
+        </div>
+        <div class="meter-bar"><div class="meter-fill" id="mic-level"></div></div>
+      </div>
+
+      <div>
+        <div style="font-size:0.85rem; font-weight:700; margin-bottom:8px;">Question Navigator (1 – 40)</div>
+        <div class="palette-grid" id="palette"></div>
+      </div>
     </div>
-
-    <div id="questions-container"></div>
-
-    <div class="nav-bar">
-      <button type="button" class="btn btn-secondary" id="prev-btn">&larr; Previous Section</button>
-      <button type="button" class="btn" id="next-btn">Next Section &rarr;</button>
-      <button type="button" class="btn btn-success hidden" id="submit-btn">Submit Exam</button>
-    </div>
-  </div>
-
-  <div id="result-screen" class="hidden">
-    <div id="result-box" class="status-msg"></div>
-    <button type="button" class="btn hidden" id="retry-btn" style="margin-top:15px;">Retry Submission</button>
   </div>
 </div>
 
-<div id="proctor-hud" class="hidden">
-  <div style="margin-bottom:4px;"><span class="rec-dot"></span><strong>PROCTORING ACTIVE</strong></div>
-  <video id="webcam-video" autoplay muted playsinline></video>
-  <div class="mic-bar-bg"><div id="mic-bar"></div></div>
-  <div id="noise-alert">&#9888; Audio detected! Stay silent.</div>
+<div id="result-screen" style="display:none; text-align:center;">
+  <h2 style="color:var(--success);">Exam Submitted Successfully</h2>
+  <p id="final-summary"></p>
+  <p id="sync-status" style="font-size:0.9rem; color:#475569;">Processing submission...</p>
+  <div style="display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap;">
+    <button onclick="downloadBackupJSON()" class="secondary">Download Result Receipt (.json)</button>
+    <button onclick="downloadAudioRecording()" id="audio-dl-btn" style="display:none;">Download Voice Log (.webm)</button>
+  </div>
 </div>
 
 <script>
-(function() {
-  var SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz4I-pA9INwVMPCV0tac-SBwQB7AFLZllD6IGJPGG1i_32Zv_bUzK28zOazh6yYGYdj/exec";
-  var EXAM_MINUTES = 60;
-  var QUESTIONS_PER_PAGE = 10;
+  // Optional: Paste your Google Apps Script Web App URL here if syncing online
+  const GAS_URL = "";
+  const EXAM_DURATION_MINUTES = 90;
 
-  var questions = [];
-  var currentSection = 0;
-  var timerInterval = null;
-  var secondsRemaining = EXAM_MINUTES * 60;
-  var isSubmitting = false;
-  var noiseWarnings = 0;
-  var lastNoiseTime = 0;
+  const QUESTIONS = [
+  {
+    "id": "1",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "1. Which of the following plants is a non-flowering plant?",
+    "options": {
+      "A": "Black jack",
+      "B": "Pine",
+      "C": "Pawpaw",
+      "D": "Sorghum"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "2",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "2. Which part of a flower receives pollen grains during pollination?",
+    "options": {
+      "A": "Anther",
+      "B": "Stigma",
+      "C": "Sepal",
+      "D": "Stalk"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "3",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "3. Which part of a flower develops into seeds after fertilization?",
+    "options": {
+      "A": "Petals",
+      "B": "Ovules",
+      "C": "Filament",
+      "D": "Style"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "4",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "4. Which of the following is a general characteristic shared by all vertebrates?",
+    "options": {
+      "A": "They lay eggs in water",
+      "B": "They have a backbone (vertebral column)",
+      "C": "They have hair or fur on their bodies",
+      "D": "They breathe using gills"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "5",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "5. Which vertebrate group is warm-blooded, has feathers, and lays hard-shelled eggs?",
+    "options": {
+      "A": "Reptiles",
+      "B": "Birds",
+      "C": "Mammals",
+      "D": "Amphibians"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "6",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "6. Which part of the human breathing system warms, moistens, and filters incoming air?",
+    "options": {
+      "A": "Trachea",
+      "B": "Nose",
+      "C": "Diaphragm",
+      "D": "Lungs"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "7",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "7. Which common condition of the breathing system is caused by an allergic reaction to dust, pollen, or smoke, causing wheezing and difficulty breathing?",
+    "options": {
+      "A": "Tuberculosis",
+      "B": "Asthma",
+      "C": "Common cold",
+      "D": "Malaria"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "8",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "8. A mixture of salt and clean water where the salt disappears completely is called a:",
+    "options": {
+      "A": "Heterogeneous mixture",
+      "B": "Homogeneous mixture (solution)",
+      "C": "Suspension",
+      "D": "Residue"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "9",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "9. Which method is best for separating maize flour mixed with husks?",
+    "options": {
+      "A": "Using a magnet",
+      "B": "Winnowing",
+      "C": "Filtration",
+      "D": "Decanting"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "10",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "10. Which of the following is a major cause of water pollution in agricultural areas?",
+    "options": {
+      "A": "Planting cover crops",
+      "B": "Excess farm fertilizers and pesticides washed into rivers",
+      "C": "Building water storage tanks",
+      "D": "Boiling river water"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "11",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "11. Which water treatment method uses ultraviolet rays from sunlight in clear plastic bottles to kill germs?",
+    "options": {
+      "A": "Filtration",
+      "B": "Solar water disinfection (SODIS)",
+      "C": "Decantation",
+      "D": "Sieving"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "12",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "12. Which of the following objects will sink in clean water?",
+    "options": {
+      "A": "Dry wooden ruler",
+      "B": "Glass marble",
+      "C": "Plastic bottle top",
+      "D": "Inflated balloon"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "13",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "13. What is the upward force exerted by water on an object immersed in it called?",
+    "options": {
+      "A": "Friction",
+      "B": "Upthrust",
+      "C": "Gravity",
+      "D": "Magnetism"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "14",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "14. How is sound produced by a musical instrument such as a drum or guitar?",
+    "options": {
+      "A": "By reflection of light",
+      "B": "By vibration of objects",
+      "C": "By conduction of heat",
+      "D": "By magnetic attraction"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "15",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "15. What term describes the highness or lowness of a sound?",
+    "options": {
+      "A": "Volume",
+      "B": "Pitch",
+      "C": "Echo",
+      "D": "Noise"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "16",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "16. Sound cannot travel through:",
+    "options": {
+      "A": "Steel rods",
+      "B": "Clean water",
+      "C": "Air",
+      "D": "A vacuum (empty space)"
+    },
+    "correct": "D"
+  },
+  {
+    "id": "17",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "17. Which mode of heat transfer occurs mainly in solids such as a metal spoon?",
+    "options": {
+      "A": "Convection",
+      "B": "Conduction",
+      "C": "Radiation",
+      "D": "Evaporation"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "18",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "18. Heat from a charcoal jiko reaches a person sitting a metre away from it mainly through:",
+    "options": {
+      "A": "Conduction",
+      "B": "Radiation",
+      "C": "Convection",
+      "D": "Condensation"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "19",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "19. Which of the following materials is a poor conductor (insulator) of heat used to make handles of cooking pans?",
+    "options": {
+      "A": "Copper",
+      "B": "Plastic",
+      "C": "Aluminium",
+      "D": "Iron"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "20",
+    "section": "SECTION A — 1 Mark",
+    "marks": 1,
+    "question": "20. Which of the following vertebrates is an amphibian?",
+    "options": {
+      "A": "Tortoise",
+      "B": "Salamander",
+      "C": "Shark",
+      "D": "Bat"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "21",
+    "section": "SECTION B — 3 Marks (1.5 + 1.5)",
+    "marks": 3,
+    "question": "21. During a school nature walk, learners observed cypress trees, ferns, and sunflower plants.\n(a) Group the three plants into flowering and non-flowering plants. (1.5 marks)\n(b) State one importance of flowers to insects and one importance of flowers to human beings. (1.5 marks)",
+    "options": {
+      "A": "(a) Flowering: Cypress & Fern | Non-flowering: Sunflower  |  (b) Shelter for insects; making timber",
+      "B": "(a) Flowering: Sunflower | Non-flowering: Cypress & Fern  |  (b) Source of nectar/pollen for bees; beautifying compounds / income",
+      "C": "(a) Flowering: Fern & Sunflower | Non-flowering: Cypress  |  (b) Food for worms; making charcoal",
+      "D": "(a) All are non-flowering  |  (b) No importance in nature"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "22",
+    "section": "SECTION B — 3 Marks (1 + 1 + 1)",
+    "marks": 3,
+    "question": "22. Study the reproductive parts of a complete flower:\n(a) Name the two parts that make up the male part (stamen). (1 mark)\n(b) Name the tube-like part that connects the stigma to the ovary. (1 mark)\n(c) Which green leaf-like part encloses and protects the flower while in the bud stage? (1 mark)",
+    "options": {
+      "A": "(a) Stigma & Ovary  |  (b) Filament  |  (c) Petal",
+      "B": "(a) Anther & Filament  |  (b) Style  |  (c) Sepal",
+      "C": "(a) Petal & Sepal  |  (b) Stalk  |  (c) Anther",
+      "D": "(a) Style & Ovule  |  (b) Anther  |  (c) Stigma"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "23",
+    "section": "SECTION B — 3 Marks (1 + 1 + 1)",
+    "marks": 3,
+    "question": "23. Compare the structural features of a tilapia (fish), a lizard (reptile), and a whale (mammal):\n(a) Which structure covers the skin of both the tilapia and the lizard? (1 mark)\n(b) Which feature helps the tilapia maintain balance and steer while swimming? (1 mark)\n(c) Why is a whale classified as a mammal even though it lives in the ocean? (1 mark)",
+    "options": {
+      "A": "(a) Feathers  |  (b) Gills  |  (c) It lays eggs in sand",
+      "B": "(a) Scales  |  (b) Fins  |  (c) It gives birth to live young and feeds them with milk",
+      "C": "(a) Moist skin  |  (b) Scales  |  (c) It breathes through gills",
+      "D": "(a) Fur  |  (b) Tail only  |  (c) It is cold-blooded"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "24",
+    "section": "SECTION B — 3 Marks (2 + 1)",
+    "marks": 3,
+    "question": "24. During a dusty dry season, several learners developed sneezing, runny noses, and persistent coughing.\n(a) State two effective ways of preventing the spread of airborne respiratory infections like common colds and COVID-19 in a classroom. (2 marks)\n(b) Name the muscular sheet at the base of the chest cavity that contracts and flattens when we breathe in. (1 mark)",
+    "options": {
+      "A": "(a) Sharing handkerchiefs & closing all windows  |  (b) Trachea",
+      "B": "(a) Opening windows for ventilation & washing hands / wearing masks when coughing  |  (b) Diaphragm",
+      "C": "(a) Sweeping dry dusty floors without sprinkling water  |  (b) Ribcage",
+      "D": "(a) Sitting closely in unventilated rooms  |  (b) Bronchus"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "25",
+    "section": "SECTION B — 3 Marks (1.5 + 1.5)",
+    "marks": 3,
+    "question": "25. Learners prepared two mixtures in glass beakers:\n• Mixture 1: Paraffin and clean water.\n• Mixture 2: Glucose powder stirred into warm water.\n(a) Classify each mixture as either homogeneous or heterogeneous. (1.5 marks)\n(b) Name the separation method used to separate Mixture 1 and Mixture 2 respectively. (1.5 marks)",
+    "options": {
+      "A": "(a) Mixture 1: Homogeneous; Mixture 2: Heterogeneous  |  (b) Filtration; Magnet",
+      "B": "(a) Mixture 1: Heterogeneous; Mixture 2: Homogeneous  |  (b) Decanting / Separating funnel; Evaporation",
+      "C": "(a) Both are homogeneous  |  (b) Sieving; Winnowing",
+      "D": "(a) Both are heterogeneous  |  (b) Picking; Decanting"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "26",
+    "section": "SECTION B — 3 Marks (1 + 2)",
+    "marks": 3,
+    "question": "26. A factory near a river released hot chemical waste and raw sewage directly into the water.\n(a) State one effect of raw sewage in river water on human health. (1 mark)\n(b) Explain two negative effects of chemical and oil spills on aquatic plants and animals living in the river. (2 marks)",
+    "options": {
+      "A": "(a) Causes malaria  |  (b) Makes fish grow faster & cleans riverbeds",
+      "B": "(a) Spreads waterborne diseases like cholera and typhoid  |  (b) Poisons fish and blocks oxygen/sunlight from entering water",
+      "C": "(a) Causes ringworms  |  (b) Increases water volume & cools the river",
+      "D": "(a) Improves soil fertility  |  (b) Helps water plants photosynthesize faster"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "27",
+    "section": "SECTION B — 3 Marks (1.5 + 1.5)",
+    "marks": 3,
+    "question": "27. Learners tested two pieces of plasticine of equal mass in a basin of water:\n• Piece A was rolled into a solid round ball and sank.\n• Piece B was shaped into a hollow boat and floated.\n(a) Which factor affecting floating and sinking was demonstrated by this experiment? (1.5 marks)\n(b) Name two locally available materials learners can use to make an improvised lifesaving floater. (1.5 marks)",
+    "options": {
+      "A": "(a) Type of material  |  (b) Stones and iron sheets",
+      "B": "(a) Shape of the object  |  (b) Sealed empty plastic jerrycans and dry logs / banana stems",
+      "C": "(a) Colour of plasticine  |  (b) Glass bottles filled with sand",
+      "D": "(a) Temperature of water  |  (b) Metal basins with holes"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "28",
+    "section": "SECTION B — 3 Marks (1 + 1 + 1)",
+    "marks": 3,
+    "question": "28. A learner tightened the string of a homemade box guitar and plucked it gently, then plucked it harder.\n(a) How did tightening the string affect the pitch of the sound produced? (1 mark)\n(b) How did plucking the string harder affect the volume of the sound? (1 mark)\n(c) Name one device used to protect human ears in noisy factories or airports. (1 mark)",
+    "options": {
+      "A": "(a) Lowered the pitch  |  (b) Decreased volume  |  (c) Sunglasses",
+      "B": "(a) Raised the pitch (higher pitch)  |  (b) Increased volume (louder sound)  |  (c) Ear muffs / Ear plugs",
+      "C": "(a) No change in pitch  |  (b) Stopped vibrations  |  (c) Stethoscope",
+      "D": "(a) Raised the pitch  |  (b) Decreased volume  |  (c) Nose mask"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "29",
+    "section": "SECTION B — 3 Marks (1 + 2)",
+    "marks": 3,
+    "question": "29. A school located next to a busy highway and quarry experiences loud, unpleasant sounds throughout the day.\n(a) What is loud, unwanted sound that harms living things called? (1 mark)\n(b) State two practical ways the school can reduce the amount of outside noise entering classrooms. (2 marks)",
+    "options": {
+      "A": "(a) Echo  |  (b) Opening all doors & using metal roofs without ceilings",
+      "B": "(a) Sound pollution  |  (b) Planting trees around the compound & fitting ceiling boards / curtains",
+      "C": "(a) Pitch  |  (b) Shouting louder in class & playing loud music",
+      "D": "(a) Vibration  |  (b) Removing classroom windows & using concrete floors only"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "30",
+    "section": "SECTION B — 3 Marks (1.5 + 1.5)",
+    "marks": 3,
+    "question": "30. During a heat experiment, wax beads attached along a copper rod fell off one by one when one end was heated, while potassium permanganate crystals in heated water formed purple rising and sinking currents.\n(a) Name the heat transfer process shown in the copper rod and explain how heat moved through it. (1.5 marks)\n(b) Name the heat transfer process shown in the heated water and explain why warm water rose upwards. (1.5 marks)",
+    "options": {
+      "A": "(a) Convection; metal melted  |  (b) Conduction; warm water became heavier",
+      "B": "(a) Conduction; heat passed from particle to particle along the solid rod  |  (b) Convection; warm water became lighter (less dense) and rose while cooler water sank",
+      "C": "(a) Radiation; air carried heat  |  (b) Evaporation; water turned to ice",
+      "D": "(a) Convection; particles moved freely  |  (b) Radiation; purple dye heated the glass"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "31",
+    "section": "SECTION C — 5 Marks (1 + 1 + 1 + 1 + 1)",
+    "marks": 5,
+    "question": "31. Grade 5 learners constructed a functional model of the human breathing system using a clear plastic bottle, a Y-shaped tube, two balloons, and a stretched rubber sheet at the base.\n(a) Which part of the human breathing system is represented by the Y-shaped tube? (1 mark)\n(b) Which organs are represented by the two balloons? (1 mark)\n(c) Which muscular structure is represented by the rubber sheet at the bottom? (1 mark)\n(d) Describe what happens to the balloons when the rubber sheet is pulled downwards, and explain why. (1 mark)\n(e) State one unhealthy habit that damages the lungs and causes breathing diseases. (1 mark)",
+    "options": {
+      "A": "(a) Nose | (b) Heart | (c) Ribcage | (d) Balloons shrink as air is pushed out | (e) Drinking clean water",
+      "B": "(a) Trachea and bronchi | (b) Lungs | (c) Diaphragm | (d) Balloons inflate because space inside increases and air rushes in | (e) Smoking tobacco / inhaling polluted smoke",
+      "C": "(a) Gullet | (b) Kidneys | (c) Stomach | (d) Balloons burst immediately | (e) Exercising daily",
+      "D": "(a) Bronchioles | (b) Ribs | (c) Nose | (d) Balloons stay unchanged | (e) Eating vegetables"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "32",
+    "section": "SECTION C — 5 Marks (1 + 1 + 1 + 2)",
+    "marks": 5,
+    "question": "32. Learners made a locally improvised water filter using an inverted plastic bottle packed with layers of cotton wool, charcoal, fine sand, and coarse gravel to clean muddy pond water.\n(a) Which material should be placed at the very bottom (neck of the inverted bottle) to stop sand from falling into the clean jar? (1 mark)\n(b) What is the specific role of the crushed charcoal layer in the water filter? (1 mark)\n(c) Why is filtered water still not safe for drinking immediately after passing through the homemade filter? (1 mark)\n(d) Name two methods that can be used to make the filtered water completely safe for drinking by killing germs. (2 marks)",
+    "options": {
+      "A": "(a) Coarse gravel | (b) Adds colour to water | (c) It is too cold | (d) Decanting and sieving",
+      "B": "(a) Cotton wool / clean cloth | (b) Absorbs bad smell (odour) and colour | (c) Invisible disease-causing germs pass through the filter | (d) Boiling and chemical treatment (chlorination)",
+      "C": "(a) Fine sand | (b) Kills all bacteria | (c) It contains salt | (d) Winnowing and sedimentation",
+      "D": "(a) Charcoal | (b) Traps large stones | (c) It has mud | (d) Cooling and freezing"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "33",
+    "section": "SECTION C — 5 Marks (1 + 1 + 1 + 1 + 1)",
+    "marks": 5,
+    "question": "33. A learner accidentally spilled iron filings, dry beans, fine sand, and common salt into a single container. Follow the systematic steps to recover each substance:\n(a) Which tool removes the iron filings first? (1 mark)\n(b) Which method separates the large dry beans from the sand and salt? (1 mark)\n(c) After adding water to the remaining sand and salt and stirring well, which method separates the insoluble sand? (1 mark)\n(d) What name is given to the solid sand left behind on the filter paper? (1 mark)\n(e) Which process recovers dry salt crystals from the salt solution? (1 mark)",
+    "options": {
+      "A": "(a) Sieve | (b) Winnowing | (c) Decanting | (d) Filtrate | (e) Condensation",
+      "B": "(a) Magnet | (b) Sieving / Handpicking | (c) Filtration | (d) Residue | (e) Evaporation",
+      "C": "(a) Filter paper | (b) Decanting | (c) Magnet | (d) Solution | (e) Freezing",
+      "D": "(a) Magnet | (b) Evaporation | (c) Sieving | (d) Residue | (e) Filtration"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "34",
+    "section": "SECTION C — 5 Marks (1 + 1 + 1 + 1 + 1)",
+    "marks": 5,
+    "question": "34. During a Science & Technology project, learners built a fireless cooker using a basket lined with heavy cotton wool/dry banana leaves and made oven gloves from thick quilted fabric.\n(a) Which mode of heat transfer is prevented by lining the fireless cooker with cotton wool or dry banana leaves? (1 mark)\n(b) Why are cotton wool and trapped air good materials for keeping food hot inside a fireless cooker? (1 mark)\n(c) Why do cooks wear thick oven gloves when lifting a hot metal sufuria off a stove? (1 mark)\n(d) Why are aluminium sufurias polished shiny on the outside, while the bottom resting on the fire turns black? (1 mark)\n(e) Give one economic and environmental benefit of using a fireless cooker at home. (1 mark)",
+    "options": {
+      "A": "(a) Radiation only | (b) They are good conductors | (c) Make hands look neat | (d) Black reflects heat | (e) Uses more firewood",
+      "B": "(a) Conduction and convection | (b) They are poor conductors (insulators) that trap heat inside | (c) Thick cloth insulates hands against heat conduction from the hot metal | (d) Shiny sides reduce heat loss by radiation while black bottom absorbs heat fast | (e) Saves cooking fuel (firewood/gas/charcoal) and reduces deforestation",
+      "C": "(a) Evaporation | (b) They produce heat | (c) Metals are insulators | (d) Shiny surfaces absorb heat | (e) Cools food quickly",
+      "D": "(a) Convection only | (b) They allow heat to escape | (c) Prevent electricity shock | (d) Make sufuria heavier | (e) Requires electricity"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "35",
+    "section": "SECTION C — 5 Marks (1 + 1 + 1 + 1 + 1)",
+    "marks": 5,
+    "question": "35. Identify the correct vertebrate group and structural feature for each animal described below:\n(a) Animal P has moist, slimy scaleless skin, lays jelly-like eggs in water, and lives both in water and on land. (1 mark)\n(b) Animal Q has dry scaly skin, lays leathery-shelled eggs on land, and is cold-blooded. (1 mark)\n(c) Animal R has mammary glands, hair/fur on its body, and external ear flaps (pinnae). (1 mark)\n(d) Animal S has a streamlined body covered with overlapping scales, gills, and fins. (1 mark)\n(e) Animal T has a beak without teeth, wings, feathers, and scales on its legs. (1 mark)",
+    "options": {
+      "A": "(a) Reptile | (b) Amphibian | (c) Bird | (d) Fish | (e) Mammal",
+      "B": "(a) Amphibian | (b) Reptile | (c) Mammal | (d) Fish | (e) Bird",
+      "C": "(a) Fish | (b) Reptile | (c) Mammal | (d) Amphibian | (e) Bird",
+      "D": "(a) Amphibian | (b) Mammal | (c) Reptile | (d) Fish | (e) Bird"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "36",
+    "section": "SECTION C — 5 Marks (1 + 1 + 1 + 2)",
+    "marks": 5,
+    "question": "36. Learners placed four objects into a tank of clean water: a dry wooden block, a steel spoon, a sealed empty plastic bottle, and a pebble.\n(a) List the two objects that floated on the water. (1 mark)\n(b) Explain why the sealed empty plastic bottle floated, whereas the pebble sank. (1 mark)\n(c) What would happen to the plastic bottle if its cap was removed and it filled completely with water? (1 mark)\n(d) Explain how upthrust and weight (gravity) compare when an object floats steadily on water versus when it sinks to the bottom. (2 marks)",
+    "options": {
+      "A": "(a) Steel spoon & pebble | (b) Bottle is heavy | (c) Float higher | (d) Weight is greater when floating",
+      "B": "(a) Dry wooden block & sealed empty plastic bottle | (b) Bottle is filled with light air (less dense than water); pebble is denser than water | (c) It would sink because water replaces the trapped air | (d) When floating, upthrust balances the object's weight; when sinking, weight is greater than upthrust",
+      "C": "(a) Dry wooden block & steel spoon | (b) Pebble has air inside | (c) Stay on surface | (d) Upthrust is zero for all objects",
+      "D": "(a) Pebble & sealed bottle | (b) Water pushes pebbles up | (c) Melt in water | (d) Gravity disappears in water"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "37",
+    "section": "SECTION C — 5 Marks (1 + 1 + 1 + 1 + 1)",
+    "marks": 5,
+    "question": "37. Learners made three improvised musical instruments during a practical lesson: a tin drum, a shaker (kayamba), and a four-string box guitar with strings of different thicknesses.\n(a) How does each instrument produce sound when played? (1 mark)\n(b) Which string on the box guitar produces the lowest pitch when plucked? (1 mark)\n(c) How can a learner make the tin drum produce a louder sound (higher volume)? (1 mark)\n(d) In which medium does sound travel fastest: the wooden guitar box (solid), water, or air? (1 mark)\n(e) What happens when sound waves hit a tall, hard concrete wall and bounce back to the listener? (1 mark)",
+    "options": {
+      "A": "(a) By heating | (b) Shortest, thinnest string | (c) Hit it gently | (d) Air | (e) Sound disappears",
+      "B": "(a) By vibrating when struck, shaken, or plucked | (b) Longest, thickest, loosest string | (c) Strike the drum skin with greater force | (d) Wooden box (solid) | (e) Reflected sound (an echo) is heard",
+      "C": "(a) By reflecting light | (b) Tightest, thinnest string | (c) Loosen the drum skin | (d) Water | (e) Pitch becomes higher",
+      "D": "(a) By conduction | (b) All strings give same pitch | (c) Cover the drum with cloth | (d) Vacuum | (e) Volume drops to zero"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "38",
+    "section": "SECTION C — 5 Marks (1 + 1 + 1 + 1 + 1)",
+    "marks": 5,
+    "question": "38. Observe a moss plant growing on a damp rock and a bean plant growing in a school garden.\n(a) Which of the two plants produces flowers and seeds? (1 mark)\n(b) Name two other examples of non-flowering plants found in the local environment. (1 mark)\n(c) Which part of the bean flower produces pollen grains? (1 mark)\n(d) Name two agents that transfer pollen from the anther to the stigma of flowers. (1 mark)\n(e) State one reason why non-flowering plants (such as pine, cypress, and ferns) are important in nature and human life. (1 mark)",
+    "options": {
+      "A": "(a) Moss | (b) Maize & mango | (c) Ovary | (d) Soil & roots | (e) Produce fruits",
+      "B": "(a) Bean plant | (b) Ferns and cypress / pine | (c) Anther | (d) Insects (bees/butterflies) and wind | (e) Provide timber/wood, prevent soil erosion, and purify air",
+      "C": "(a) Bean plant | (b) Hibiscus & rose | (c) Stigma | (d) Stones & sunlight | (e) Attract bees with petals",
+      "D": "(a) Moss | (b) Beans & peas | (c) Sepal | (d) Water & roots | (e) Store seeds in pods"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "39",
+    "section": "SECTION C — 5 Marks (1 + 1 + 1 + 2)",
+    "marks": 5,
+    "question": "39. Learners attached four identical pins using candle wax at the ends of four rods of equal length and thickness made of Copper, Aluminium, Iron, and Wood. The opposite ends were heated equally over a flame.\n(a) On which rod did the pin fall off first, and why? (1 mark)\n(b) On which rod did the pin not fall off at all? (1 mark)\n(c) Arrange the three metals from the best conductor to the poorest conductor of heat. (1 mark)\n(d) Give two practical uses of good conductors of heat in the kitchen or home. (2 marks)",
+    "options": {
+      "A": "(a) Wood; burns fast | (b) Copper | (c) Iron → Aluminium → Copper | (d) Making pot handles and winter jackets",
+      "B": "(a) Copper; it is the best conductor of heat among the four | (b) Wood (poor conductor / insulator) | (c) Copper → Aluminium → Iron | (d) Making cooking pots/sufurias and soleplates of electric irons",
+      "C": "(a) Iron; heaviest metal | (b) Aluminium | (c) Aluminium → Iron → Copper | (d) Making wooden spoons and plastic cups",
+      "D": "(a) Aluminium; lightest metal | (b) Iron | (c) Copper → Iron → Aluminium | (d) Insulating thermos flasks"
+    },
+    "correct": "B"
+  },
+  {
+    "id": "40",
+    "section": "SECTION C — 5 Marks (1 + 1 + 1 + 1 + 1)",
+    "marks": 5,
+    "question": "40. During an environmental club clean-up along a polluted stream passing through a market centre, learners found plastic bags, rotting market waste, soapy laundry water, and animal waste in the stream.\n(a) Identify two water pollutants observed by the learners in the stream. (1 mark)\n(b) How does washing clothes with soap directly inside the stream harm aquatic life? (1 mark)\n(c) State one way the market community can prevent solid garbage from entering the stream. (1 mark)\n(d) Apart from boiling and filtering, name one chemical used at home to treat drinking water. (1 mark)\n(e) Explain why boiling water makes it safe for drinking. (1 mark)",
+    "options": {
+      "A": "(a) Fish and clean stones | (b) Makes water sweet | (c) Dump waste at night | (d) Cooking oil | (e) Removes dissolved salt",
+      "B": "(a) Plastic bags and soapy water / animal waste | (b) Chemicals in soap poison fish and kill water plants | (c) Place dustbins/skips at the market and fence riverbanks | (d) Chlorine (WaterGuard) | (e) High heat kills all disease-causing microorganisms (germs)",
+      "C": "(a) Rainwater and trees | (b) Cools the river | (c) Wash cars in the river | (d) Sugar | (e) Removes mud and sand",
+      "D": "(a) Oxygen and sunlight | (b) Increases fish population | (c) Burn plastics inside the stream | (d) Vinegar | (e) Adds minerals"
+    },
+    "correct": "B"
+  }
+];
 
-  document.getElementById("start-btn").addEventListener("click", startExamFlow);
-  document.getElementById("prev-btn").addEventListener("click", function() { changeSection(-1); });
-  document.getElementById("next-btn").addEventListener("click", function() { changeSection(1); });
-  document.getElementById("submit-btn").addEventListener("click", confirmSubmit);
-  document.getElementById("retry-btn").addEventListener("click", submitExam);
+  let currentIdx = 0;
+  let studentAnswers = {};
+  let noiseWarnings = 0;
+  let lastWarningTime = 0;
+  let timerInterval;
+  let mediaRecorder;
+  let audioChunks = [];
+  let audioBlobUrl = null;
 
-  function startExamFlow() {
-    var name = document.getElementById("student-name").value.trim();
-    var id = document.getElementById("student-id").value.trim();
-    if (!name || !id) {
-      alert("Please enter both your Name and Admission Number.");
+  async function startExamFlow() {
+    const sId = document.getElementById("student-id").value.trim();
+    const sName = document.getElementById("student-name").value.trim();
+    if (!sId || !sName) {
+      alert("Please enter both Admission Number and Full Name.");
       return;
     }
 
-    document.getElementById("start-btn").disabled = true;
-    document.getElementById("load-status").innerText = "Starting exam and checking camera...";
-
-    loadQuestions(name, id);
-
     try {
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        navigator.mediaDevices.getUserMedia({ video: true, audio: true })
-          .then(function(stream) {
-            document.getElementById("webcam-video").srcObject = stream;
-            document.getElementById("proctor-hud").classList.remove("hidden");
-            startAudioMonitor(stream);
-          })
-          .catch(function() {
-            noiseWarnings = -1;
-          });
-      } else {
-        noiseWarnings = -1;
-      }
-    } catch (e) {
-      noiseWarnings = -1;
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      document.getElementById("webcam").srcObject = stream;
+      setupAudioMonitor(stream);
+    } catch (err) {
+      document.getElementById("hw-status").innerText = "Camera/Mic unavailable — starting in supervised offline mode.";
     }
+
+    document.getElementById("student-banner").innerText = sName + " (" + sId + ")";
+    document.getElementById("login-screen").style.display = "none";
+    document.getElementById("exam-screen").style.display = "block";
+
+    buildPalette();
+    renderQuestion(0);
+    startTimer(EXAM_DURATION_MINUTES * 60);
   }
 
-  function startAudioMonitor(stream) {
+  function setupAudioMonitor(stream) {
     try {
-      var AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      var audioCtx = new AudioContextClass();
-      var source = audioCtx.createMediaStreamSource(stream);
-      var analyser = audioCtx.createAnalyser();
-      analyser.fftSize = 256;
+      const audioTracks = stream.getAudioTracks();
+      if (audioTracks.length > 0 && window.MediaRecorder) {
+        const audioOnlyStream = new MediaStream(audioTracks);
+        mediaRecorder = new MediaRecorder(audioOnlyStream);
+        mediaRecorder.ondataavailable = function(e) {
+          if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+        mediaRecorder.onstop = function() {
+          if (audioChunks.length > 0) {
+            const blob = new Blob(audioChunks, { type: "audio/webm" });
+            audioBlobUrl = URL.createObjectURL(blob);
+            document.getElementById("audio-dl-btn").style.display = "inline-block";
+          }
+        };
+        mediaRecorder.start(5000);
+      }
+
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const audioCtx = new AudioCtx();
+      const analyser = audioCtx.createAnalyser();
+      const source = audioCtx.createMediaStreamSource(stream);
       source.connect(analyser);
-      var dataArray = new Uint8Array(analyser.frequencyBinCount);
+      analyser.fftSize = 256;
+      const dataArray = new Uint8Array(analyser.frequencyBinCount);
 
       setInterval(function() {
         analyser.getByteFrequencyData(dataArray);
-        var sum = 0;
-        for (var i = 0; i < dataArray.length; i++) {
-          sum += dataArray[i];
+        let sum = 0;
+        for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+        const avg = sum / dataArray.length;
+        const level = Math.min(100, Math.round(avg * 1.8));
+        document.getElementById("mic-level").style.width = level + "%";
+
+        if (level > 65 && Date.now() - lastWarningTime > 8000) {
+          noiseWarnings++;
+          lastWarningTime = Date.now();
+          document.getElementById("noise-count").innerText = "Warnings: " + noiseWarnings;
         }
-        var avg = sum / dataArray.length;
-        var pct = Math.min(100, Math.round(avg * 2));
-        var bar = document.getElementById("mic-bar");
-        var alertBox = document.getElementById("noise-alert");
-        bar.style.width = pct + "%";
-
-        if (pct > 45) {
-          bar.style.background = "#dc3545";
-          alertBox.style.display = "block";
-          if (Date.now() - lastNoiseTime > 5000) {
-            noiseWarnings++;
-            lastNoiseTime = Date.now();
-          }
-        } else {
-          bar.style.background = "#28a745";
-          alertBox.style.display = "none";
-        }
-      }, 250);
-    } catch (e) {}
-  }
-
-  function loadQuestions(name, id) {
-    document.getElementById("load-status").innerText = "Loading exam questions...";
-    var timeout = setTimeout(function() {
-      document.getElementById("load-status").innerText = "Timed out connecting to Google. Check Wi-Fi.";
-      document.getElementById("start-btn").disabled = false;
-    }, 15000);
-
-    window.handleQuestions = function(data) {
-      clearTimeout(timeout);
-      questions = data;
-      document.getElementById("display-student").innerText = name + " (" + id + ")";
-      document.getElementById("start-screen").classList.add("hidden");
-      document.getElementById("exam-screen").classList.remove("hidden");
-      renderNavigator();
-      renderSection(true);
-      startTimer();
-    };
-
-    var script = document.createElement("script");
-    script.src = SCRIPT_URL + "?callback=handleQuestions&t=" + Date.now();
-    script.onerror = function() {
-      clearTimeout(timeout);
-      document.getElementById("load-status").innerText = "Script blocked by SEB URL Filter.";
-      document.getElementById("start-btn").disabled = false;
-    };
-    document.body.appendChild(script);
-  }
-
-  function renderNavigator() {
-    var saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
-    var flags = JSON.parse(localStorage.getItem("exam_flags") || "{}");
-    var nav = document.getElementById("question-navigator");
-    nav.innerHTML = "";
-
-    var doneCount = 0;
-    var flagCount = 0;
-
-    for (var i = 0; i < questions.length; i++) {
-      (function(idx) {
-        var q = questions[idx];
-        var isDone = saved[q.id] !== undefined;
-        var isFlagged = !!flags[q.id];
-        if (isDone) doneCount++;
-        if (isFlagged) flagCount++;
-
-        var pageOfQ = Math.floor(idx / QUESTIONS_PER_PAGE);
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "q-num-btn";
-        if (isFlagged) btn.className += " flagged";
-        else if (isDone) btn.className += " done";
-        if (pageOfQ === currentSection) btn.className += " current-page";
-        btn.textContent = String(idx + 1);
-        btn.addEventListener("click", function() { jumpToQuestion(idx); });
-        nav.appendChild(btn);
-      })(i);
+      }, 300);
+    } catch (e) {
+      console.warn("Audio monitor fallback:", e);
     }
-
-    var notDoneCount = questions.length - doneCount;
-    document.getElementById("summary-counts").innerText = "Done: " + doneCount + " | Not Done: " + notDoneCount + " | Flagged: " + flagCount;
   }
 
-  function jumpToQuestion(qIndex) {
-    var targetSection = Math.floor(qIndex / QUESTIONS_PER_PAGE);
-    if (targetSection !== currentSection) {
-      currentSection = targetSection;
-      renderSection(false);
-    }
-    renderNavigator();
-    var card = document.getElementById("card_" + qIndex);
-    if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
+  function renderQuestion(index) {
+    currentIdx = index;
+    const q = QUESTIONS[index];
+    document.getElementById("q-section").innerText = q.section;
+    document.getElementById("q-text").innerText = q.question;
 
-  function toggleFlag(qId) {
-    var flags = JSON.parse(localStorage.getItem("exam_flags") || "{}");
-    if (flags[qId]) delete flags[qId];
-    else flags[qId] = true;
-    localStorage.setItem("exam_flags", JSON.stringify(flags));
-    renderNavigator();
-    renderSection(false);
-  }
-
-  function renderSection(scrollTop) {
-    var totalSections = Math.ceil(questions.length / QUESTIONS_PER_PAGE);
-    var start = currentSection * QUESTIONS_PER_PAGE;
-    var end = Math.min(start + QUESTIONS_PER_PAGE, questions.length);
-    var saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
-    var flags = JSON.parse(localStorage.getItem("exam_flags") || "{}");
-
-    document.getElementById("section-title").innerText = "Section " + (currentSection + 1) + " of " + totalSections;
-    document.getElementById("section-progress").innerText = "Questions " + (start + 1) + "-" + end + " of " + questions.length;
-
-    var container = document.getElementById("questions-container");
+    const container = document.getElementById("options-container");
     container.innerHTML = "";
 
-    for (var i = start; i < end; i++) {
-      (function(idx) {
-        var q = questions[idx];
-        var isFlagged = !!flags[q.id];
+    ["A", "B", "C", "D"].forEach(function(optKey) {
+      const isSelected = studentAnswers[q.id] === optKey;
+      const label = document.createElement("label");
+      label.className = "option-label" + (isSelected ? " selected" : "");
 
-        var card = document.createElement("div");
-        card.id = "card_" + idx;
-        card.className = "question-card" + (isFlagged ? " card-flagged" : "");
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "opt";
+      radio.value = optKey;
+      radio.checked = isSelected;
+      radio.onchange = function() { selectOption(q.id, optKey); };
 
-        var header = document.createElement("div");
-        header.className = "q-header";
+      const strong = document.createElement("strong");
+      strong.innerText = optKey + ". ";
 
-        var titleSpan = document.createElement("span");
-        titleSpan.textContent = (idx + 1) + ". " + q.question;
-        header.appendChild(titleSpan);
+      const span = document.createElement("span");
+      span.innerText = q.options[optKey];
 
-        var actions = document.createElement("div");
-        actions.className = "q-actions";
+      label.appendChild(radio);
+      label.appendChild(strong);
+      label.appendChild(span);
+      container.appendChild(label);
+    });
 
-        var flagBtn = document.createElement("button");
-        flagBtn.type = "button";
-        flagBtn.className = "flag-btn" + (isFlagged ? " active" : "");
-        flagBtn.textContent = isFlagged ? "Flagged" : "Flag";
-        flagBtn.addEventListener("click", function() { toggleFlag(q.id); });
-        actions.appendChild(flagBtn);
-
-        var marksSpan = document.createElement("span");
-        marksSpan.className = "marks-badge";
-        marksSpan.textContent = q.marks + (q.marks === 1 ? " Mark" : " Marks");
-        actions.appendChild(marksSpan);
-
-        header.appendChild(actions);
-        card.appendChild(header);
-
-        for (var j = 0; j < q.options.length; j++) {
-          (function(opt) {
-            var label = document.createElement("label");
-            label.className = "option-label";
-
-            var radio = document.createElement("input");
-            radio.type = "radio";
-            radio.name = "q_" + q.id;
-            radio.value = String(opt);
-            if (saved[q.id] === String(opt)) radio.checked = true;
-            radio.addEventListener("change", function() {
-              saveProgress(q.id, String(opt));
-            });
-
-            label.appendChild(radio);
-            label.appendChild(document.createTextNode(" " + opt));
-            card.appendChild(label);
-          })(q.options[j]);
-        }
-
-        container.appendChild(card);
-      })(i);
-    }
-
-    document.getElementById("prev-btn").style.visibility = currentSection === 0 ? "hidden" : "visible";
-    if (currentSection === totalSections - 1) {
-      document.getElementById("next-btn").classList.add("hidden");
-      document.getElementById("submit-btn").classList.remove("hidden");
-    } else {
-      document.getElementById("next-btn").classList.remove("hidden");
-      document.getElementById("submit-btn").classList.add("hidden");
-    }
-
-    renderNavigator();
-    if (scrollTop) window.scrollTo(0, 0);
+    document.getElementById("prev-btn").style.visibility = index === 0 ? "hidden" : "visible";
+    document.getElementById("next-btn").style.display = index === QUESTIONS.length - 1 ? "none" : "inline-block";
+    document.getElementById("submit-btn").style.display = index === QUESTIONS.length - 1 ? "inline-block" : "none";
+    updatePalette();
   }
 
-  function changeSection(step) {
-    currentSection += step;
-    renderSection(true);
+  function selectOption(qId, optKey) {
+    studentAnswers[qId] = optKey;
+    renderQuestion(currentIdx);
   }
 
-  function saveProgress(qId, val) {
-    var saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
-    saved[qId] = val;
-    localStorage.setItem("exam_draft", JSON.stringify(saved));
-    renderNavigator();
+  function prevQuestion() {
+    if (currentIdx > 0) renderQuestion(currentIdx - 1);
   }
 
-  function startTimer() {
+  function nextQuestion() {
+    if (currentIdx < QUESTIONS.length - 1) renderQuestion(currentIdx + 1);
+  }
+
+  function buildPalette() {
+    const palette = document.getElementById("palette");
+    palette.innerHTML = "";
+    QUESTIONS.forEach(function(q, idx) {
+      const btn = document.createElement("button");
+      btn.className = "p-btn";
+      btn.id = "p-btn-" + idx;
+      btn.innerText = q.id;
+      btn.onclick = function() { renderQuestion(idx); };
+      palette.appendChild(btn);
+    });
+  }
+
+  function updatePalette() {
+    QUESTIONS.forEach(function(q, idx) {
+      const btn = document.getElementById("p-btn-" + idx);
+      btn.className = "p-btn";
+      if (studentAnswers[q.id]) btn.classList.add("answered");
+      if (idx === currentIdx) btn.classList.add("current");
+    });
+  }
+
+  function startTimer(seconds) {
+    let remaining = seconds;
     timerInterval = setInterval(function() {
-      secondsRemaining--;
-      var mins = Math.floor(secondsRemaining / 60);
-      var secs = secondsRemaining % 60;
-      document.getElementById("timer-display").innerText = String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
-      if (secondsRemaining <= 0) {
+      remaining--;
+      const hrs = String(Math.floor(remaining / 3600)).padStart(2, "0");
+      const mins = String(Math.floor((remaining % 3600) / 60)).padStart(2, "0");
+      const secs = String(remaining % 60).padStart(2, "0");
+      const el = document.getElementById("timer");
+      el.innerText = hrs + ":" + mins + ":" + secs;
+      if (remaining <= 300) el.classList.add("warning");
+      if (remaining <= 0) {
         clearInterval(timerInterval);
         submitExam();
       }
@@ -405,63 +866,89 @@
   }
 
   function confirmSubmit() {
-    var saved = JSON.parse(localStorage.getItem("exam_draft") || "{}");
-    var flags = JSON.parse(localStorage.getItem("exam_flags") || "{}");
-    var answeredCount = Object.keys(saved).length;
-    var flagCount = Object.keys(flags).length;
+    const unanswered = QUESTIONS.length - Object.keys(studentAnswers).length;
+    const msg = unanswered > 0
+      ? "You still have " + unanswered + " unanswered question(s). Are you sure you want to submit?"
+      : "Are you sure you want to finish and submit your exam?";
+    if (confirm(msg)) submitExam();
+  }
 
-    var msg = "You have completed " + answeredCount + " of " + questions.length + " questions.";
-    if (flagCount > 0) msg += " You still have " + flagCount + " flagged question(s) marked in orange.";
-    msg += " Are you sure you want to submit your exam?";
+  async function submitExam() {
+    clearInterval(timerInterval);
+    if (mediaRecorder && mediaRecorder.state !== "inactive") {
+      mediaRecorder.stop();
+    }
 
-    if (confirm(msg)) {
-      clearInterval(timerInterval);
-      submitExam();
+    let score = 0;
+    let totalMarks = 0;
+    const breakdown = {};
+
+    QUESTIONS.forEach(function(q) {
+      totalMarks += q.marks;
+      const chosen = studentAnswers[q.id] || "No Answer";
+      const isRight = chosen === q.correct;
+      if (isRight) score += q.marks;
+      breakdown["Q_" + q.id] = isRight
+        ? chosen + " (Correct +" + q.marks + ")"
+        : chosen + " (Wrong - Ans: " + q.correct + ")";
+    });
+
+    const payload = {
+      studentId: document.getElementById("student-id").value.trim(),
+      studentName: document.getElementById("student-name").value.trim(),
+      score: score,
+      totalMarks: totalMarks,
+      noiseWarnings: noiseWarnings,
+      answers: studentAnswers,
+      breakdown: breakdown,
+      submittedAt: new Date().toISOString()
+    };
+
+    localStorage.setItem("exam_backup_" + payload.studentId, JSON.stringify(payload, null, 2));
+
+    document.getElementById("exam-screen").style.display = "none";
+    document.getElementById("result-screen").style.display = "block";
+    document.getElementById("final-summary").innerText =
+      "Candidate: " + payload.studentName + " (" + payload.studentId + ") | Score: " + score + " / " + totalMarks + " | Audio Warnings: " + noiseWarnings;
+
+    if (!GAS_URL) {
+      document.getElementById("sync-status").innerText =
+        "Saved locally in offline mode. Click below to download the candidate's detailed result file.";
+      return;
+    }
+
+    try {
+      await fetch(GAS_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      document.getElementById("sync-status").innerText = "Synced to Google Sheets successfully!";
+    } catch (e) {
+      document.getElementById("sync-status").innerText =
+        "Offline mode: Answers saved safely on this computer. Download the backup receipt below.";
     }
   }
 
-  function submitExam() {
-    if (isSubmitting) return;
-    isSubmitting = true;
-    document.getElementById("submit-btn").disabled = true;
-
-    var answers = JSON.parse(localStorage.getItem("exam_draft") || "{}");
-    var payload = {
-      studentName: document.getElementById("student-name").value.trim(),
-      studentId: document.getElementById("student-id").value.trim(),
-      answers: answers,
-      proctorFlags: noiseWarnings === -1 ? "No Camera/Mic" : "Noise Alerts: " + noiseWarnings
-    };
-
-    document.getElementById("exam-screen").classList.add("hidden");
-    document.getElementById("proctor-hud").classList.add("hidden");
-    document.getElementById("result-screen").classList.remove("hidden");
-    var box = document.getElementById("result-box");
-    box.style.background = "#e8f0fe";
-    box.style.color = "#1967d2";
-    box.innerText = "Submitting your answers... Please do not close the browser.";
-
-    fetch(SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    }).then(function() {
-      localStorage.removeItem("exam_draft");
-      localStorage.removeItem("exam_flags");
-      box.style.background = "#d4edda";
-      box.style.color = "#155724";
-      box.innerText = "Exam Submitted Successfully! Your responses have been recorded.";
-      document.getElementById("retry-btn").classList.add("hidden");
-    }).catch(function(err) {
-      isSubmitting = false;
-      box.style.background = "#f8d7da";
-      box.style.color = "#721c24";
-      box.innerText = "Network error (" + err.message + "). Click Retry below.";
-      document.getElementById("retry-btn").classList.remove("hidden");
-    });
+  function downloadBackupJSON() {
+    const sId = document.getElementById("student-id").value.trim();
+    const data = localStorage.getItem("exam_backup_" + sId);
+    const blob = new Blob([data], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = sId + "_Grade5_Science_Result.json";
+    a.click();
   }
-})();
+
+  function downloadAudioRecording() {
+    if (!audioBlobUrl) return;
+    const sId = document.getElementById("student-id").value.trim();
+    const a = document.createElement("a");
+    a.href = audioBlobUrl;
+    a.download = sId + "_Audio_Log.webm";
+    a.click();
+  }
 </script>
 </body>
 </html>
